@@ -26,63 +26,45 @@ export class CoursesModelDao {
 }
 
 
+/**
+ * Normaliza el nombre de una columna para compararlo sin importar
+ * mayúsculas, acentos, espacios ni signos (por ejemplo "Programa (PE)" -> "programape").
+ */
+const normalizeHeader = (key: string): string =>
+  key
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '');
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const fromRawToCourseCSV = (raw: any): CourseCSV => {
 
-  const periodoKey = Object.keys(raw).find(
-    key => key.trim().toLowerCase().replace(/[^a-z]/g, '') === 'periodo'
-  );
-  const tipoKey = Object.keys(raw).find(
-    key => key.trim().toLowerCase().replace(/[^a-z]/g, '') === 'tipo'
-  );
-  const asignaturaKey = Object.keys(raw).find(
-    key => key.trim().toLowerCase().replace(/[^a-z]/g, '') === 'asignatura'
-  );
-  const grupoKey = Object.keys(raw).find(
-    key => key.trim().toLowerCase().replace(/[^a-z]/g, '') === 'grupo'
-  );
-  const semestreKey = Object.keys(raw).find(
-    key => key.trim().toLowerCase().replace(/[^a-z]/g, '') === 'semestre'
-  );
-  const peKey = Object.keys(raw).find(
-    key => key.trim().toLowerCase().replace(/[^a-z]/g, '') === 'pe'
-  );
-  const horasSemanaKey = Object.keys(raw).find(
-    key => key.trim().toLowerCase().replace(/[^a-z]/g, '') === 'horas_a_la_semana'
-  );
-  const modalidadKey = Object.keys(raw).find(
-    key => key.trim().toLowerCase().replace(/[^a-z]/g, '') === 'modalidad'
-  );
-  const modeloKey = Object.keys(raw).find(
-    key => key.trim().toLowerCase().replace(/[^a-z]/g, '') === 'modelo'
-  );
-  const nombresKey = Object.keys(raw).find(
-    key => key.trim().toLowerCase().replace(/[^a-z]/g, '') === 'nombres'
-  );
-  const apellidosKey = Object.keys(raw).find(
-    key => key.trim().toLowerCase().replace(/[^a-z]/g, '') === 'apellidos'
-  );
-  const lunesKey = Object.keys(raw).find(
-    key => key.trim().toLowerCase().replace(/[^a-z]/g, '') === 'lunes'
-  );
-  const martesKey = Object.keys(raw).find(
-    key => key.trim().toLowerCase().replace(/[^a-z]/g, '') === 'martes'
-  );
-  const miercolesKey = Object.keys(raw).find(
-    key => key.trim().toLowerCase().replace(/[^\wáéíóúüñ]/g, '').replace(/[éè]/g, 'e').replace(/[íì]/g, 'i') === 'miercoles'
-  );
-  const juevesKey = Object.keys(raw).find(
-    key => key.trim().toLowerCase().replace(/[^a-z]/g, '') === 'jueves'
-  );
-  const viernesKey = Object.keys(raw).find(
-    key => key.trim().toLowerCase().replace(/[^a-z]/g, '') === 'viernes'
-  );
-  const creditosKey = Object.keys(raw).find(
-    key => key.trim().toLowerCase().replace(/[^\wáéíóúüñ]/g, '').replace(/[éè]/g, 'e') === 'creditos'
-  );
+  // Cada campo acepta los distintos nombres que ha usado el Excel a lo largo del tiempo.
+  const findKey = (...aliases: string[]): string | undefined =>
+    Object.keys(raw).find(key => aliases.includes(normalizeHeader(key)));
+
+  const periodoKey = findKey('periodo');
+  const tipoKey = findKey('tipo');
+  const asignaturaKey = findKey('asignatura');
+  const grupoKey = findKey('grupo');
+  const semestreKey = findKey('semestre');
+  const peKey = findKey('pe', 'programape', 'programa');
+  const horasSemanaKey = findKey('horasalasemana', 'horassemana', 'horas');
+  const modalidadKey = findKey('modalidad');
+  const modeloKey = findKey('modelo', 'lugar');
+  const nombresKey = findKey('nombres', 'nombre');
+  const apellidosKey = findKey('apellidos', 'apellido');
+  const lunesKey = findKey('lunes');
+  const martesKey = findKey('martes');
+  const miercolesKey = findKey('miercoles');
+  const juevesKey = findKey('jueves');
+  const viernesKey = findKey('viernes');
+  const creditosKey = findKey('creditos');
 
   const aulaKeys = Object.keys(raw).filter(
-    key => key.trim().toLowerCase().startsWith('aula')
+    key => normalizeHeader(key).startsWith('aula')
   );
   const aula1Key = aulaKeys[0];
   const aula2Key = aulaKeys[1];
@@ -230,14 +212,26 @@ const worksheetToCSV = (worksheet: ExcelJS.Worksheet): string => {
     const values: string[] = [];
     row.eachCell({ includeEmpty: true }, (cell) => {
       let value = '';
-      if (cell.value !== null && cell.value !== undefined) {
+      const cellValue = cell.value;
+
+      if (cellValue !== null && cellValue !== undefined) {
         // Handle different cell types
-        if (typeof cell.value === 'object' && 'text' in cell.value) {
-          value = cell.value.text;
-        } else if (cell.value instanceof Date) {
-          value = cell.value.toISOString();
+        if (cellValue instanceof Date) {
+          value = cellValue.toISOString();
+        } else if (typeof cellValue === 'object') {
+          if ('text' in cellValue) {
+            value = String(cellValue.text);
+          } else if ('richText' in cellValue) {
+            value = cellValue.richText.map(text => text.text).join('');
+          } else if ('result' in cellValue && cellValue.result !== undefined) {
+            value = String(cellValue.result);
+          } else if ('formula' in cellValue) {
+            value = '';
+          } else {
+            value = String(cellValue);
+          }
         } else {
-          value = String(cell.value);
+          value = String(cellValue);
         }
       }
       // Escape quotes and wrap in quotes if necessary

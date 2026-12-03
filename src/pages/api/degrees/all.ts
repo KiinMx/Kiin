@@ -20,12 +20,23 @@ export class Degrees {
 
         for (const result of results) {
 
+            if (!result.PE) {
+                continue;
+            }
+
             const degreesResultCsv = result.PE.split("-");
 
             degreesResultCsv.forEach((degreeString) => {
-                if (this.findDegree(degreeString.trim()) === undefined) {
+                const degreeName = degreeString.trim();
+
+                // Ignorar valores vacíos para no generar carreras "Unknown"
+                if (degreeName === "") {
+                    return;
+                }
+
+                if (this.findDegree(degreeName) === undefined) {
                     count++;
-                    this.degrees.push(new Degree(count, degreeString.trim() == "" ? "Unknown" : degreeString.trim()));
+                    this.degrees.push(new Degree(count, degreeName));
                 }
             });
 

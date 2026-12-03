@@ -1,5 +1,6 @@
 # Kiin
 
+
 ![alt text](image-1.png)
 
 Kiin es una **herramienta web para estudiantes** que permite **armar, comparar y encontrar el mejor horario posible** considerando todas las combinaciones entre **asignaturas, grupos y profesores**.

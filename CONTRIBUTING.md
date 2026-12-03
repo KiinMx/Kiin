@@ -27,15 +27,15 @@ El proyecto está configurado para funcionar **sin credenciales** en modo desarr
 
 - ✅ **No necesitas configurar nada** para empezar a contribuir
 - ✅ Todas las funcionalidades principales funcionan sin `.env`
-- ⚠️ Solo la exportación a Google Calendar requiere credenciales de Supabase
+- ⚠️ La exportación a Google Calendar y los enlaces cortos requieren Supabase. Sin credenciales, compartir usa el enlace largo de respaldo.
 
 Si ves este mensaje al iniciar la aplicación, es completamente normal:
 
 ```
-⚠️ Ambiente de desarrollo sin credenciales: La exportación a Google Calendar no estará disponible
+⚠️ Ambiente de desarrollo sin credenciales: Google Calendar y los enlaces cortos no estarán disponibles
 ```
 
-#### Si necesitas probar la funcionalidad de Google Calendar:
+#### Si necesitas probar Google Calendar o los enlaces cortos:
 
 1. Copia el archivo de ejemplo:
 
@@ -44,6 +44,7 @@ cp .env.example .env.local
 ```
 
 2. Contacta al equipo para obtener las credenciales de Supabase de desarrollo
+3. Aplica la migración `supabase/migrations/20261203213000_shared_workspaces.sql` en el proyecto de Supabase
 
 ## Ejecutar el Proyecto
 
@@ -58,18 +59,12 @@ Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
 ```
 src/
 ├── app/                    # Next.js App Router
-│   ├── components/        # Componentes React reutilizables
-│   ├── widgets/           # Componentes de widget específicos
-│   └── generador/         # Página principal del generador
-├── domain/                # Lógica de dominio (Clean Architecture)
-│   ├── entities/         # Entidades del dominio
-│   ├── repositories/     # Interfaces de repositorios
-│   └── use_cases/        # Casos de uso
-├── infrastructure/        # Implementaciones de infraestructura
-│   ├── datasource/       # Fuentes de datos (CSV, APIs)
-│   ├── mappers/          # Mapeadores de datos
-│   └── repositories/     # Implementaciones de repositorios
-└── utils/                # Utilidades generales
+│   ├── components/        # Navbar, tema, partículas y avisos globales
+│   ├── generador/         # Workspace, componentes, hooks y lógica del generador
+│   └── ...                # Rutas públicas: home, FAQ, contacto y motivación
+├── lib/catalog/           # Lectura del Excel y tipos del catálogo
+├── pages/api/             # /api/catalog y /api/version
+└── utils/                 # Cliente de Supabase
 ```
 
 ## Flujo de Trabajo para Contribuir

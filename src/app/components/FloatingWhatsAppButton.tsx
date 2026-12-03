@@ -1,7 +1,9 @@
 'use client'
 import React, { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
 
 const FloatingWhatsAppButton: React.FC = () => {
+    const pathname = usePathname()
     const [isVisible, setIsVisible] = useState(true)
     const [isExpanded, setIsExpanded] = useState(false)
 
@@ -25,6 +27,10 @@ const FloatingWhatsAppButton: React.FC = () => {
     const handleWhatsAppClick = () => {
         window.open('https://chat.whatsapp.com/FE1i4DqAYE3DzsOTtRlRag?mode=ac_t', '_blank', 'noopener,noreferrer')
     }
+
+    // The generator has its own mobile navigation and summary drawer; a floating
+    // chat button would cover the schedule controls on small screens.
+    if (pathname?.startsWith('/generador')) return null
 
     return (
         <>

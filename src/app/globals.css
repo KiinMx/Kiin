@@ -116,3 +116,119 @@ body::-webkit-scrollbar-thumb {
 }
 
 /* Enhanced typewriter glow effect */
+
+/* ---------------------------------------------------------------------------
+   Kiin workspace theme
+   The generator keeps Kiin's purple, rounded and friendly identity while
+   exposing a small design-token layer for consistent contrast in both themes.
+--------------------------------------------------------------------------- */
+:root {
+  --kiin-bg: #f7f5fc;
+  --kiin-surface: #ffffff;
+  --kiin-surface-2: #f1edf9;
+  --kiin-border: #e6e0f0;
+  --kiin-text: #211a33;
+  --kiin-muted: #6f6782;
+  --kiin-subtle: #9a92aa;
+  --kiin-primary: #7c3aed;
+  --kiin-primary-strong: #5b21b6;
+  --kiin-primary-soft: #f1eafe;
+  --kiin-primary-border: #c9b6f5;
+  --kiin-primary-shadow: rgba(124, 58, 237, 0.24);
+}
+
+.dark {
+  --kiin-bg: #0f0c16;
+  --kiin-surface: #181322;
+  --kiin-surface-2: #211a30;
+  --kiin-border: #302742;
+  --kiin-text: #f4f0fb;
+  --kiin-muted: #b8afc9;
+  --kiin-subtle: #8d839f;
+  --kiin-primary: #8b5cf6;
+  --kiin-primary-strong: #c4b5fd;
+  --kiin-primary-soft: rgba(139, 92, 246, 0.16);
+  --kiin-primary-border: #5c4787;
+  --kiin-primary-shadow: rgba(139, 92, 246, 0.28);
+}
+
+body {
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.kiin-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--kiin-surface-2);
+  outline: none;
+  cursor: pointer;
+}
+
+.kiin-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--kiin-primary);
+  border: 3px solid var(--kiin-surface);
+  box-shadow: 0 2px 8px var(--kiin-primary-shadow);
+  transition: transform 120ms ease;
+}
+
+.kiin-range::-webkit-slider-thumb:hover {
+  transform: scale(1.08);
+}
+
+.kiin-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--kiin-primary);
+  border: 3px solid var(--kiin-surface);
+  box-shadow: 0 2px 8px var(--kiin-primary-shadow);
+}
+
+.kiin-range:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.kiin-toast {
+  animation: kiin-toast-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes kiin-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+
+  body > nav,
+  nav[aria-label="Navegación del generador"],
+  aside,
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    overflow: visible !important;
+  }
+
+  main > div {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+}

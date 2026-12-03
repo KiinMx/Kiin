@@ -92,7 +92,7 @@ const WelcomeModal: React.FC = () => {
                                         </svg>
                                     </div>
                                     <p className="text-sm text-gray-700 dark:text-gray-300">
-                                        Ante cualquier duda, aclaración o feedback, podés unirte al <strong className="text-gray-900 dark:text-white">grupo de WhatsApp</strong>.
+                                        Ante cualquier duda, aclaración o feedback, puedes unirte al <strong className="text-gray-900 dark:text-white">grupo de WhatsApp</strong>.
                                     </p>
                                 </div>
                             </div>

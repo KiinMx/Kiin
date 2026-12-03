@@ -32,6 +32,14 @@ Nació como un proyecto escolar dentro de la **Facultad de Matemáticas**, pero 
 * 📌 **Funcionalidades avanzadas de personalización**
   * **Anclaje de profesores:** Asegura tus clases con los docentes que prefieres en todas las combinaciones generadas.
   * **Anclaje de materias:** Fija horarios específicos para asignaturas de alta prioridad y deja que el sistema construya el resto del horario a su alrededor.
+  * **Materias por horario (K):** Elige cuántas materias quieres combinar sin perder las que fijaste.
+  * **Días libres:** Pide lunes, viernes o el día que quieras libre y Kiin filtra las combinaciones que lo respetan.
+
+* 🌙 **Experiencia de uso**
+  * Selector de uno o varios planes de estudio, búsqueda y filtro por modalidad en las materias obligatorias.
+  * Vista previa de grupos, profesores, aulas y horarios antes de elegir una materia.
+  * Diseño responsivo con drawers en móvil, resumen lateral, tema claro/oscuro y exportación a `.ics` o Google Calendar.
+  * Enlaces cortos compartibles (`/generador?c=abc1234`) y guardado automático en el navegador, sin cuentas.
 
 * 🌐 **100% web**
 
@@ -49,6 +57,64 @@ Elegir un horario suele ser un proceso frustrante:
 * Decisiones apresuradas que afectan todo el semestre.
 
 **Kiin existe para resolver ese problema**: reducir la fricción, devolverle control al estudiante y permitir decisiones informadas, no al azar.
+
+---
+
+## 🚀 Generador 2.0
+
+El generador de Kiin fue refactorizado tomando lo mejor de **Clock-in** (proyecto hermano) y conservando la identidad visual de Kiin:
+
+| Área | Qué cambió |
+|---|---|
+| Datos | Nuevo catálogo unificado (`/api/catalog`) que lee el Excel más reciente de `public/data` y tolera encabezados, acentos y formatos de semestre variables. |
+| Filtrado | Selección múltiple de planes, búsqueda sin acentos, filtro de modalidad para obligatorias, optativas con sus semestres de oferta y vista agrupada por semestre. |
+| Generación | Backtracking con poda de conflictos en vez de producto cartesiano completo. Respeta K, materias fijadas, profesores fijados y días libres. |
+| Comparación | Orden por recomendación (menos días, menos huecos, termina antes), créditos, días o hora de salida; contador de combinaciones y navegación anterior/siguiente. |
+| Usabilidad | Tarjetas con vista previa de grupos/horarios, panel de selección con pines, resumen de créditos/aulas, drawers móviles y atajos de exportación. |
+| Persistencia | Guardado automático en `localStorage` y enlaces cortos de 7 caracteres con estado completo (planes, materias, pines, K, filtros y orden), respaldados por Supabase. |
+| Rendimiento | El catálogo se cachea en el servidor y en el navegador por versión del archivo; la generación típica de 5 materias tarda milisegundos. |
+
+### Estructura del generador
+
+```
+src/app/generador/
+├── page.tsx                 # Ruta /generador
+├── Workspace.tsx            # Composición de escritorio, drawers y modales
+├── hooks/useWorkspace.ts    # Estado, persistencia y generación
+├── lib/
+│   ├── generator.ts         # Backtracking, conflictos, métricas y orden
+│   ├── catalogClient.ts     # Fetch + caché del catálogo
+│   ├── urlState.ts          # Serialización, validación y localStorage
+│   ├── shortLinks.ts        # Enlaces cortos de 7 caracteres en Supabase
+│   ├── ics.ts               # Exportación .ics
+│   └── colors.ts            # Paleta accesible por materia
+└── components/              # Sidebar, toolbar, grid, resumen, tarjetas y modales
+```
+
+El catálogo del servidor vive en `src/lib/catalog/catalog.ts` y se expone mediante `src/pages/api/catalog.ts`. El archivo fuente de la temporada actual es:
+
+```
+public/data/data_Horarios_enero_mayo_2027_difusion_3diciembre2026_03.12.2026.xlsx
+```
+
+### Enlaces cortos
+
+Los enlaces compartidos se guardan en `public.shared_workspaces` y se crean o leen mediante las funciones RPC `create_shared_workspace` y `get_shared_workspace`. La tabla no está expuesta al Data API: solo las funciones tienen permiso para `anon` y `authenticated`.
+
+Aplica la migración en cada entorno de Supabase:
+
+```bash
+supabase/migrations/20261203213000_shared_workspaces.sql
+```
+
+Los enlaces largos anteriores (`?c=<base64>`) siguen funcionando como respaldo.
+
+### Pruebas
+
+```bash
+npm test             # Jest: catálogo, generador, filtros, urls e ICS
+npm run build        # Build de producción de Next.js
+```
 
 ---
 

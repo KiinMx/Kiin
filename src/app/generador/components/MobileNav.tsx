@@ -26,6 +26,7 @@ export function MobileNav({
         <button
           type="button"
           onClick={onOpenSubjects}
+          data-tour="mobile-subjects"
           className={`relative flex flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[9px] font-semibold transition ${
             active === "subjects"
               ? "bg-[var(--kiin-primary-soft)] text-[var(--kiin-primary-strong)]"
@@ -43,6 +44,7 @@ export function MobileNav({
         <button
           type="button"
           onClick={onShowSchedule}
+          data-tour="mobile-schedule"
           className={`flex flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[9px] font-semibold transition ${
             active === "schedule"
               ? "bg-[var(--kiin-primary-soft)] text-[var(--kiin-primary-strong)]"
@@ -55,6 +57,7 @@ export function MobileNav({
         <button
           type="button"
           onClick={onOpenSummary}
+          data-tour="mobile-summary"
           className={`flex flex-col items-center gap-0.5 rounded-2xl px-2 py-1.5 text-[9px] font-semibold transition ${
             active === "summary"
               ? "bg-[var(--kiin-primary-soft)] text-[var(--kiin-primary-strong)]"

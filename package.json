@@ -17,6 +17,7 @@
     "@tsparticles/react": "^3.0.0",
     "@tsparticles/slim": "^3.7.1",
     "@vercel/analytics": "^1.5.0",
+    "driver.js": "^1.14.0",
     "exceljs": "^4.4.0",
     "framer-motion": "^11.15.0",
     "lucide-react": "^1.87.0",

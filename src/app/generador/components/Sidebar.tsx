@@ -222,6 +222,7 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
           <button
             type="button"
             onClick={() => setTab("explore")}
+            data-tour="explore-tab"
             className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
               tab === "explore"
                 ? "bg-[var(--kiin-surface)] text-[var(--kiin-primary-strong)] shadow-sm"
@@ -233,6 +234,7 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
           <button
             type="button"
             onClick={() => setTab("selection")}
+            data-tour="selection-tab"
             className={`flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
               tab === "selection"
                 ? "bg-[var(--kiin-surface)] text-[var(--kiin-primary-strong)] shadow-sm"
@@ -252,7 +254,7 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
         {tab === "explore" ? (
           <div className="space-y-4">
-            <div className="space-y-2">
+            <div className="space-y-2" data-tour="plan">
               <label className="text-[11px] font-semibold text-[var(--kiin-muted)]">
                 Plan de estudios
               </label>
@@ -288,7 +290,10 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
 
             {!isLoading && selectedPes.length > 0 && (
               <>
-                <div className="flex h-10 min-w-0 items-center gap-2 rounded-2xl border border-[var(--kiin-border)] bg-[var(--kiin-surface-2)] px-3">
+                <div
+                  data-tour="search"
+                  className="flex h-10 min-w-0 items-center gap-2 rounded-2xl border border-[var(--kiin-border)] bg-[var(--kiin-surface-2)] px-3"
+                >
                   <Search className="h-3.5 w-3.5 shrink-0 text-[var(--kiin-muted)]" />
                   <input
                     value={search}
@@ -329,7 +334,7 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
                   </div>
                 ) : (
                   <div className="space-y-5">
-                    <section>
+                    <section data-tour="obligatory">
                       <div className="sticky -top-4 z-20 -mx-4 mb-2 border-b border-[var(--kiin-border)] bg-[var(--kiin-surface)] px-4 pb-2 pt-1">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
@@ -458,7 +463,7 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
                     </section>
 
                     {optativeEntries.length > 0 && (
-                      <section>
+                      <section data-tour="optatives">
                         <div className="sticky -top-4 z-20 -mx-4 mb-2 flex items-center justify-between gap-2 border-b border-[var(--kiin-border)] bg-[var(--kiin-surface)] px-4 pb-2 pt-1">
                           <div className="flex items-center gap-2">
                             <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--kiin-text)]">

@@ -114,6 +114,7 @@ export function Toolbar({
           <button
             type="button"
             onClick={onShare}
+            data-tour="share"
             className="inline-flex items-center gap-1.5 rounded-full border border-[var(--kiin-border)] bg-[var(--kiin-surface)] px-3 py-2 text-[11px] font-semibold text-[var(--kiin-text)] transition hover:border-[var(--kiin-primary-border)] hover:bg-[var(--kiin-surface-2)]"
           >
             <Share2 className="h-3.5 w-3.5" /> Compartir
@@ -129,7 +130,10 @@ export function Toolbar({
         </div>
       </div>
 
-      <div className="rounded-3xl border border-[var(--kiin-border)] bg-[var(--kiin-surface)] p-3 shadow-sm sm:p-4">
+      <div
+        data-tour="controls"
+        className="rounded-3xl border border-[var(--kiin-border)] bg-[var(--kiin-surface)] p-3 shadow-sm sm:p-4"
+      >
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">

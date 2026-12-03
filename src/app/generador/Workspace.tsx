@@ -9,20 +9,21 @@ import { downloadIcsFile, getSemesterRange } from "./lib/ics";
 import { EmptySchedule } from "./components/EmptySchedule";
 import { MobileNav } from "./components/MobileNav";
 import { Modal } from "./components/Modal";
-import { QuickGuide } from "./components/QuickGuide";
 import { ScheduleGrid } from "./components/ScheduleGrid";
 import { SharedPreviewBanner } from "./components/SharedPreviewBanner";
 import { Sidebar } from "./components/Sidebar";
 import { SummaryPanel } from "./components/SummaryPanel";
 import { Toast } from "./components/Toast";
 import { Toolbar } from "./components/Toolbar";
+import { TOUR_SEEN_KEY, useGuidedTour } from "./hooks/useGuidedTour";
 
 export default function Workspace() {
   const workspace = useWorkspace();
+  const { startTour } = useGuidedTour();
   const [leftOpen, setLeftOpen] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
-  const [guideOpen, setGuideOpen] = useState(false);
+  const [welcomeSeen, setWelcomeSeen] = useState(false);
 
   const {
     catalog,
@@ -73,6 +74,22 @@ export default function Workspace() {
       document.body.style.overflow = "";
     };
   }, [leftOpen, summaryOpen]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    setWelcomeSeen(Boolean(localStorage.getItem("generador-welcome-seen")));
+  }, []);
+
+  // The tour is a first-run experience. It waits for the welcome disclaimer,
+  // the catalog, and a stable layout before taking over the screen.
+  useEffect(() => {
+    if (!welcomeSeen || isLoading || error || !catalog) return;
+    if (localStorage.getItem(TOUR_SEEN_KEY)) return;
+    // Shared links should open straight into their saved schedule.
+    if (new URLSearchParams(window.location.search).get("c")) return;
+    const timer = setTimeout(() => startTour(), 450);
+    return () => clearTimeout(timer);
+  }, [welcomeSeen, isLoading, error, catalog, startTour]);
 
   const openSubjects = () => {
     if (typeof window !== "undefined" && window.innerWidth < 1024) {
@@ -179,9 +196,10 @@ export default function Workspace() {
 
   return (
     <div className="flex min-h-0 flex-1 overflow-hidden bg-[var(--kiin-bg)] text-[var(--kiin-text)]">
-      <WelcomeModal />
+      <WelcomeModal onClose={() => setWelcomeSeen(true)} />
       <aside
         id="kiin-subjects-panel"
+        data-tour="desktop-sidebar"
         className="hidden h-full w-[350px] shrink-0 border-r border-[var(--kiin-border)] transition-shadow lg:block"
       >
         <Sidebar workspace={workspace} />
@@ -224,12 +242,14 @@ export default function Workspace() {
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => setGuideOpen(true)}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--kiin-border)] bg-[var(--kiin-surface)] text-[var(--kiin-muted)] transition hover:border-[var(--kiin-primary-border)] hover:bg-[var(--kiin-primary-soft)] hover:text-[var(--kiin-primary-strong)]"
+                    onClick={startTour}
+                    data-tour="tour-button"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--kiin-border)] bg-[var(--kiin-surface)] px-3 py-2 text-[11px] font-semibold text-[var(--kiin-text)] transition hover:border-[var(--kiin-primary-border)] hover:bg-[var(--kiin-primary-soft)] hover:text-[var(--kiin-primary-strong)]"
                     title="Cómo funciona Kiin"
-                    aria-label="Abrir guía rápida"
+                    aria-label="Ver tutorial de Kiin"
                   >
                     <HelpCircle className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Cómo funciona Kiin</span>
                   </button>
                   <button
                     type="button"
@@ -244,6 +264,7 @@ export default function Workspace() {
                     type="button"
                     onClick={handleExportIcs}
                     disabled={!activeCombination}
+                    data-tour="export"
                     className="inline-flex items-center gap-1.5 rounded-full bg-[var(--kiin-primary)] px-3 py-2 text-[11px] font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Download className="h-3.5 w-3.5" />
@@ -253,7 +274,9 @@ export default function Workspace() {
               }
             />
 
-            <div className="mt-4">{renderContent()}</div>
+            <div className="mt-4" data-tour="schedule">
+              {renderContent()}
+            </div>
 
             <p className="mt-5 text-center text-[10px] text-[var(--kiin-subtle)]">
               Kiin no es un sistema oficial de inscripción. Verifica siempre tu horario con la
@@ -263,7 +286,10 @@ export default function Workspace() {
         </div>
       </main>
 
-      <aside className="hidden h-full w-[340px] shrink-0 border-l border-[var(--kiin-border)] xl:block">
+      <aside
+        data-tour="summary"
+        className="hidden h-full w-[340px] shrink-0 border-l border-[var(--kiin-border)] xl:block"
+      >
         <SummaryPanel
           combination={activeCombination}
           selectedSubjectMap={selectedSubjectMap}
@@ -283,6 +309,8 @@ export default function Workspace() {
       />
       <div
         aria-hidden={!leftOpen}
+        data-tour="mobile-sidebar"
+        data-open={leftOpen ? "true" : "false"}
         className={`fixed inset-y-0 left-0 z-[60] w-full max-w-sm transform border-r border-[var(--kiin-border)] bg-[var(--kiin-surface)] shadow-2xl transition-transform duration-300 ease-out lg:hidden ${
           leftOpen ? "visible translate-x-0" : "invisible -translate-x-full"
         }`}
@@ -323,8 +351,6 @@ export default function Workspace() {
       />
 
       <Toast toast={toast} />
-
-      <QuickGuide open={guideOpen} onClose={() => setGuideOpen(false)} />
 
       <Modal
         open={resetOpen}

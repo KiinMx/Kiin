@@ -6,7 +6,11 @@ import { motion, AnimatePresence } from "framer-motion";
 const WHATSAPP_LINK = "https://chat.whatsapp.com/FE1i4DqAYE3DzsOTtRlRag?mode=ac_t";
 const STORAGE_KEY = "generador-welcome-seen";
 
-const WelcomeModal: React.FC = () => {
+interface WelcomeModalProps {
+    onClose?: () => void;
+}
+
+const WelcomeModal: React.FC<WelcomeModalProps> = ({ onClose }) => {
     const [isOpen, setIsOpen] = useState(false);
 
     useEffect(() => {
@@ -19,6 +23,7 @@ const WelcomeModal: React.FC = () => {
     const handleClose = () => {
         setIsOpen(false);
         localStorage.setItem(STORAGE_KEY, "true");
+        onClose?.();
     };
 
     const handleWhatsApp = () => {

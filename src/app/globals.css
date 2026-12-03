@@ -200,6 +200,95 @@ body {
   animation: kiin-toast-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Driver.js tour themed with Kiin tokens */
+.driver-popover.kiin-driver {
+  --driver-popover-font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  max-width: min(360px, calc(100vw - 24px));
+  border: 1px solid var(--kiin-border);
+  border-radius: 20px;
+  background: var(--kiin-surface);
+  color: var(--kiin-text);
+  box-shadow: 0 24px 60px -24px rgba(15, 12, 22, 0.55);
+  padding: 16px;
+}
+
+.kiin-driver .driver-popover-title {
+  color: var(--kiin-text);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.kiin-driver .driver-popover-description {
+  margin-top: 6px;
+  color: var(--kiin-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.kiin-driver .driver-popover-progress-text {
+  color: var(--kiin-subtle);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.kiin-driver .driver-popover-close-btn {
+  color: var(--kiin-muted);
+}
+
+.kiin-driver .driver-popover-close-btn:hover {
+  color: var(--kiin-text);
+}
+
+.kiin-driver .driver-popover-footer {
+  margin-top: 14px;
+}
+
+.kiin-driver .driver-popover-footer button {
+  border: 1px solid var(--kiin-border);
+  border-radius: 9999px;
+  background: var(--kiin-surface-2);
+  color: var(--kiin-text);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 12px;
+  text-shadow: none;
+}
+
+.kiin-driver .driver-popover-footer button:hover {
+  border-color: var(--kiin-primary-border);
+}
+
+.kiin-driver .driver-popover-footer .driver-popover-next-btn,
+.kiin-driver .driver-popover-footer .driver-popover-done-btn {
+  border-color: var(--kiin-primary);
+  background: var(--kiin-primary);
+  color: #ffffff;
+}
+
+.kiin-driver .driver-popover-footer .driver-popover-next-btn:hover,
+.kiin-driver .driver-popover-footer .driver-popover-done-btn:hover {
+  border-color: var(--kiin-primary);
+  filter: brightness(1.08);
+}
+
+.kiin-driver .driver-popover-arrow-side-left {
+  border-left-color: var(--kiin-surface);
+}
+
+.kiin-driver .driver-popover-arrow-side-right {
+  border-right-color: var(--kiin-surface);
+}
+
+.kiin-driver .driver-popover-arrow-side-top {
+  border-top-color: var(--kiin-surface);
+}
+
+.kiin-driver .driver-popover-arrow-side-bottom {
+  border-bottom-color: var(--kiin-surface);
+}
+
 @keyframes kiin-toast-in {
   from {
     opacity: 0;

@@ -40,6 +40,7 @@ Nació como un proyecto escolar dentro de la **Facultad de Matemáticas**, pero 
   * Vista previa de grupos, profesores, aulas y horarios antes de elegir una materia.
   * Diseño responsivo con drawers en móvil, resumen lateral, tema claro/oscuro y exportación a `.ics` o Google Calendar.
   * Enlaces cortos compartibles (`/generador?c=abc1234`) y guardado automático en el navegador, sin cuentas.
+  * Tutorial interactivo de primer uso con Driver.js, repetible desde «Cómo funciona Kiin».
 
 * 🌐 **100% web**
 

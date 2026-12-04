@@ -244,6 +244,15 @@ export function useWorkspace() {
     [selectedPes]
   );
 
+  const visibleGroupsForSubject = useCallback(
+    (subject: CatalogSubject): CatalogGroup[] => {
+      const groups = groupsForSubject(subject);
+      if (selectedModalities.length === 0) return groups;
+      return groups.filter((group) => selectedModalities.includes(group.modality));
+    },
+    [groupsForSubject, selectedModalities]
+  );
+
   const selections = useMemo(
     () =>
       selectedSubjects
@@ -284,6 +293,7 @@ export function useWorkspace() {
       subjectCount,
       includeConflicts,
       selectedPes,
+      selectedModalities,
       freeDays,
       maxResults: 12000,
     });
@@ -294,6 +304,7 @@ export function useWorkspace() {
     subjectCount,
     includeConflicts,
     selectedPes,
+    selectedModalities,
     freeDays,
     sortStrategy,
   ]);
@@ -514,6 +525,7 @@ export function useWorkspace() {
     toggleModality,
     availableSubjects,
     groupsForSubject,
+    visibleGroupsForSubject,
     combinations,
     activeCombination,
     currentIndex,

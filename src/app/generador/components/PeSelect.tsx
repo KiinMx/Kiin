@@ -40,7 +40,18 @@ export function PeSelect({ options, selected, onChange, compact = false }: PeSel
   }, [options, query]);
 
   const toggle = (pe: string) => {
-    onChange(selected.includes(pe) ? selected.filter((value) => value !== pe) : [...selected, pe]);
+    const active = selected.includes(pe);
+    const next = active ? selected.filter((value) => value !== pe) : [...selected, pe];
+
+    onChange(next);
+
+    // The first choice is usually the user's main plan. Close the dropdown so
+    // they can continue with the next step, while still allowing them to reopen
+    // it and add more plans later.
+    if (!active && selected.length === 0) {
+      setOpen(false);
+      setQuery("");
+    }
   };
 
   const label =

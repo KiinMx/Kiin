@@ -12,6 +12,7 @@ export interface GenerateOptions {
   subjectCount: number;
   includeConflicts: boolean;
   selectedPes: string[];
+  selectedModalities?: string[];
   freeDays?: Day[];
   maxResults?: number;
 }
@@ -171,12 +172,18 @@ export function generateSchedules(
   if (selections.length === 0) return [];
 
   const selectedPes = new Set(options.selectedPes);
+  const selectedModalities = new Set(options.selectedModalities ?? []);
   const freeDays = new Set(options.freeDays ?? []);
   const maxResults = options.maxResults ?? 12000;
 
   const prepared = selections.map((selection) => {
+    const isOptative = selection.subject.type.toLowerCase().includes("optativa");
     const planGroups = selection.subject.groups.filter(
-      (group) => selectedPes.size === 0 || group.pes.some((pe) => selectedPes.has(pe))
+      (group) =>
+        (selectedPes.size === 0 || group.pes.some((pe) => selectedPes.has(pe))) &&
+        (selectedModalities.size === 0 ||
+          isOptative ||
+          selectedModalities.has(group.modality))
     );
 
     // A pin can become stale after switching plans. Fall back to the available

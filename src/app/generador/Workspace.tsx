@@ -1,13 +1,15 @@
 "use client";
 
-import { Download, HelpCircle, RotateCcw } from "lucide-react";
+import { HelpCircle, RotateCcw } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import WelcomeModal from "@/app/components/WelcomeModal";
 import { useWorkspace } from "./hooks/useWorkspace";
+import { getCatalogDateLabel } from "./lib/catalogDate";
 import { getSubjectColor } from "./lib/colors";
-import { downloadIcsFile, getSemesterRange } from "./lib/ics";
 import { EmptySchedule } from "./components/EmptySchedule";
+import { ExportMenu } from "./components/ExportMenu";
 import { MobileNav } from "./components/MobileNav";
+import { MobileSummarySheet, type MobileSummaryMode } from "./components/MobileSummarySheet";
 import { Modal } from "./components/Modal";
 import { ScheduleGrid } from "./components/ScheduleGrid";
 import { SharedPreviewBanner } from "./components/SharedPreviewBanner";
@@ -22,6 +24,7 @@ export default function Workspace() {
   const { startTour } = useGuidedTour();
   const [leftOpen, setLeftOpen] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [mobileSummaryMode, setMobileSummaryMode] = useState<MobileSummaryMode>("peek");
   const [resetOpen, setResetOpen] = useState(false);
   const [welcomeSeen, setWelcomeSeen] = useState(false);
 
@@ -59,6 +62,7 @@ export default function Workspace() {
   } = workspace;
 
   const periodLabel = catalog?.periodLabel ?? "";
+  const catalogDateLabel = useMemo(() => getCatalogDateLabel(catalog), [catalog]);
 
   const colorBySubject = useMemo(() => {
     const map: Record<string, ReturnType<typeof getSubjectColor>> = {};
@@ -69,11 +73,12 @@ export default function Workspace() {
   }, [selectedSubjects]);
 
   useEffect(() => {
-    document.body.style.overflow = leftOpen || summaryOpen ? "hidden" : "";
+    document.body.style.overflow =
+      leftOpen || summaryOpen || mobileSummaryMode === "expanded" ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [leftOpen, summaryOpen]);
+  }, [leftOpen, mobileSummaryMode, summaryOpen]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -93,6 +98,7 @@ export default function Workspace() {
 
   const openSubjects = () => {
     if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      setMobileSummaryMode((current) => (current === "expanded" ? "peek" : current));
       setLeftOpen(true);
     } else {
       const panel = document.getElementById("kiin-subjects-panel");
@@ -108,18 +114,17 @@ export default function Workspace() {
   const showSchedule = () => {
     setLeftOpen(false);
     setSummaryOpen(false);
-  };
-
-  const handleExportIcs = () => {
-    if (!activeCombination) {
-      showToast("Primero elige una combinación de horario.", "warning");
-      return;
-    }
-    downloadIcsFile(activeCombination.groups, getSemesterRange(periodLabel), periodLabel);
-    showToast("Archivo .ics descargado.", "success");
+    setMobileSummaryMode((current) => (current === "expanded" ? "peek" : current));
   };
 
   const virtualGroups = activeCombination?.groups.filter((group) => group.slots.length === 0) ?? [];
+
+  const contentBottomPadding =
+    mobileSummaryMode === "peek"
+      ? "pb-[calc(18rem+env(safe-area-inset-bottom))]"
+      : mobileSummaryMode === "expanded"
+        ? "pb-8"
+        : "pb-24";
 
   const renderContent = () => {
     if (isLoading) return <EmptySchedule variant="loading" onOpenSubjects={openSubjects} />;
@@ -171,7 +176,7 @@ export default function Workspace() {
             {virtualGroups.length === 1
               ? "materia no tiene horario presencial"
               : "materias no tienen horario presencial"}{" "}
-            (virtuales o autogestivas). Aparecen en el resumen y en el archivo .ics.
+            (virtuales o autogestivas). Aparecen en el resumen y en las exportaciones.
           </p>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--kiin-border)] bg-[var(--kiin-surface)] px-3 py-2 text-[10px] text-[var(--kiin-muted)]">
@@ -216,9 +221,12 @@ export default function Workspace() {
         )}
 
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-5xl px-4 pb-28 pt-4 sm:px-6 sm:pt-6 lg:pb-8">
+          <div
+            className={`mx-auto w-full max-w-5xl px-4 pt-4 sm:px-6 sm:pt-6 lg:pb-8 ${contentBottomPadding}`}
+          >
             <Toolbar
               periodLabel={periodLabel}
+              catalogDateLabel={catalogDateLabel}
               selectedCount={selectedSubjects.length}
               subjectCount={subjectCount}
               minSubjectCount={minSubjectCount}
@@ -260,16 +268,13 @@ export default function Workspace() {
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                   </button>
-                  <button
-                    type="button"
-                    onClick={handleExportIcs}
-                    disabled={!activeCombination}
-                    data-tour="export"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--kiin-primary)] px-3 py-2 text-[11px] font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    <span className="hidden sm:inline">Exportar</span>
-                  </button>
+                  <ExportMenu
+                    groups={activeCombination?.groups ?? []}
+                    periodLabel={periodLabel}
+                    catalogDateLabel={catalogDateLabel}
+                    colorBySubject={colorBySubject}
+                    onNotify={showToast}
+                  />
                 </div>
               }
             />
@@ -295,6 +300,7 @@ export default function Workspace() {
           selectedSubjectMap={selectedSubjectMap}
           colorBySubject={colorBySubject}
           periodLabel={periodLabel}
+          catalogDateLabel={catalogDateLabel}
           onNotify={showToast}
         />
       </aside>
@@ -318,9 +324,9 @@ export default function Workspace() {
         <Sidebar workspace={workspace} onClose={() => setLeftOpen(false)} />
       </div>
 
-      {/* Mobile summary drawer */}
+      {/* Tablet summary drawer */}
       <div
-        className={`fixed inset-0 z-[55] bg-black/45 backdrop-blur-sm transition-opacity duration-300 xl:hidden ${
+        className={`fixed inset-0 z-[55] hidden bg-black/45 backdrop-blur-sm transition-opacity duration-300 lg:block xl:hidden ${
           summaryOpen ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
         onClick={() => setSummaryOpen(false)}
@@ -328,7 +334,7 @@ export default function Workspace() {
       />
       <div
         aria-hidden={!summaryOpen}
-        className={`fixed inset-y-0 right-0 z-[60] w-full max-w-sm transform border-l border-[var(--kiin-border)] bg-[var(--kiin-surface)] shadow-2xl transition-transform duration-300 ease-out xl:hidden ${
+        className={`fixed inset-y-0 right-0 z-[60] hidden w-full max-w-sm transform border-l border-[var(--kiin-border)] bg-[var(--kiin-surface)] shadow-2xl transition-transform duration-300 ease-out lg:block xl:hidden ${
           summaryOpen ? "visible translate-x-0" : "invisible translate-x-full"
         }`}
       >
@@ -337,16 +343,32 @@ export default function Workspace() {
           selectedSubjectMap={selectedSubjectMap}
           colorBySubject={colorBySubject}
           periodLabel={periodLabel}
+          catalogDateLabel={catalogDateLabel}
           onNotify={showToast}
           onClose={() => setSummaryOpen(false)}
         />
       </div>
 
+      <MobileSummarySheet
+        mode={mobileSummaryMode}
+        onModeChange={setMobileSummaryMode}
+        hidden={leftOpen}
+      >
+        <SummaryPanel
+          combination={activeCombination}
+          selectedSubjectMap={selectedSubjectMap}
+          colorBySubject={colorBySubject}
+          periodLabel={periodLabel}
+          catalogDateLabel={catalogDateLabel}
+          onNotify={showToast}
+          onClose={() => setMobileSummaryMode("minimized")}
+        />
+      </MobileSummarySheet>
+
       <MobileNav
-        active={leftOpen ? "subjects" : summaryOpen ? "summary" : "schedule"}
-        onOpenSubjects={() => setLeftOpen(true)}
+        active={leftOpen ? "subjects" : "schedule"}
+        onOpenSubjects={openSubjects}
         onShowSchedule={showSchedule}
-        onOpenSummary={() => setSummaryOpen(true)}
         subjectCount={selectedSubjects.length}
       />
 

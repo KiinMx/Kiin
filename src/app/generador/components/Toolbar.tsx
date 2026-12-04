@@ -18,6 +18,7 @@ import type { ReactNode } from "react";
 
 interface ToolbarProps {
   periodLabel?: string;
+  catalogDateLabel?: string | null;
   selectedCount: number;
   subjectCount: number;
   minSubjectCount: number;
@@ -49,6 +50,7 @@ const sortLabels: Record<SortStrategy, string> = {
 
 export function Toolbar({
   periodLabel,
+  catalogDateLabel,
   selectedCount,
   subjectCount,
   minSubjectCount,
@@ -88,6 +90,18 @@ export function Toolbar({
             {periodLabel && (
               <span className="inline-flex items-center gap-1 rounded-full bg-[var(--kiin-surface-2)] px-2.5 py-1 text-[10px] font-semibold text-[var(--kiin-muted)] ring-1 ring-[var(--kiin-border)]">
                 <CalendarDays className="h-3 w-3" /> {periodLabel}
+              </span>
+            )}
+            {catalogDateLabel && (
+              <span
+                title="Fecha de actualización del catálogo"
+                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/70 bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold leading-none text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-300"
+              >
+                <span className="relative flex h-2 w-2" aria-hidden="true">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                </span>
+                Horarios de {catalogDateLabel}
               </span>
             )}
           </div>

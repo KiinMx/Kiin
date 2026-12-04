@@ -31,6 +31,28 @@ describe("catalog", () => {
     expect(catalog.pes).not.toContain("A");
   });
 
+  it("keeps modality and credits on the group for repeated subject names", async () => {
+    clearCatalogCache();
+    const catalog = await getCatalog();
+
+    const probability = catalog.subjects.find((subject) => subject.name === "Probabilidad");
+    const probabilityIsGroups = probability?.groups.filter((group) =>
+      group.pes.includes("IS(2016)")
+    );
+    expect(probabilityIsGroups?.length).toBeGreaterThan(0);
+    expect(probabilityIsGroups?.every((group) => group.modality === "Regular")).toBe(true);
+    expect(probabilityIsGroups?.every((group) => group.credits === 7)).toBe(true);
+
+    const structures = catalog.subjects.find(
+      (subject) => subject.name === "Estructuras de Datos"
+    );
+    const structuresIsGroups = structures?.groups.filter((group) =>
+      group.pes.includes("IS(2016)")
+    );
+    expect(structuresIsGroups?.length).toBeGreaterThan(0);
+    expect(structuresIsGroups?.every((group) => group.modality === "Regular")).toBe(true);
+  });
+
   it("builds usable groups for subjects without an explicit group number", async () => {
     clearCatalogCache();
     const catalog = await getCatalog();

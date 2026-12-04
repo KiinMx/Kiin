@@ -156,6 +156,12 @@ body {
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+.font-quicksand {
+  font-family: var(--font-quicksand), "Quicksand", ui-rounded, sans-serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+}
+
 .kiin-range {
   -webkit-appearance: none;
   appearance: none;
@@ -198,6 +204,15 @@ body {
 
 .kiin-toast {
   animation: kiin-toast-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Selected subject cards: pastel in light mode, colored tint in dark mode. */
+.kiin-subject-selected {
+  background: linear-gradient(135deg, var(--subject-tint-light), var(--kiin-surface) 78%);
+}
+
+.dark .kiin-subject-selected {
+  background: linear-gradient(135deg, var(--subject-tint-dark), var(--kiin-surface) 78%);
 }
 
 /* Driver.js tour themed with Kiin tokens */

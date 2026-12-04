@@ -31,7 +31,7 @@ export const getSemesterRange = (periodLabel: string): SemesterRange => {
   const normalized = periodLabel.toLowerCase();
 
   if (normalized.includes("enero")) {
-    return { start: new Date(year, 0, 12, 0, 0, 0), end: new Date(year, 4, 31, 23, 59, 59) };
+    return { start: new Date(year, 0, 13, 0, 0, 0), end: new Date(year, 4, 27, 23, 59, 59) };
   }
   if (normalized.includes("verano")) {
     return { start: new Date(year, 5, 15, 0, 0, 0), end: new Date(year, 6, 31, 23, 59, 59) };

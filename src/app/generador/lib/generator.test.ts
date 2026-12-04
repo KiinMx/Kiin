@@ -179,6 +179,28 @@ describe("generator", () => {
     expect(combinations).toHaveLength(0);
   });
 
+  it("filters groups by the selected modalities", () => {
+    const selections = [
+      selection("A", [
+        group("A-1", "Prof Regular", [slot("Lunes", "08:00", "10:00")]),
+        {
+          ...group("A-2", "Prof Acompañamiento", [slot("Lunes", "10:00", "12:00")]),
+          modality: "Acompañamiento",
+        },
+      ]),
+    ];
+
+    const combinations = generateSchedules(selections, {
+      subjectCount: 1,
+      includeConflicts: false,
+      selectedPes: ["IS(2016)"],
+      selectedModalities: ["Regular"],
+    });
+
+    expect(combinations).toHaveLength(1);
+    expect(combinations[0].groups[0].professor).toBe("Prof Regular");
+  });
+
   it("filters groups by the selected plans", () => {
     const selections = [
       selection("A", [

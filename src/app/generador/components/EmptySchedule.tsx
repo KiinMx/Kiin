@@ -123,7 +123,7 @@ export function EmptySchedule({
         </button>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-[10px] font-medium text-[var(--kiin-muted)]">
           <span className="inline-flex items-center gap-1 rounded-full bg-[var(--kiin-surface-2)] px-2.5 py-1">
-            <CalendarPlus className="h-3 w-3 text-[var(--kiin-primary)]" /> Exporta a .ics
+            <CalendarPlus className="h-3 w-3 text-[var(--kiin-primary)]" /> Exporta a .ics, PNG o PDF
           </span>
           <span className="inline-flex items-center gap-1 rounded-full bg-[var(--kiin-surface-2)] px-2.5 py-1">
             <Sparkles className="h-3 w-3 text-[var(--kiin-primary)]" /> Sin registro

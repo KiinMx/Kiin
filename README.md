@@ -110,6 +110,12 @@ supabase/migrations/20261203213000_shared_workspaces.sql
 
 Los enlaces largos anteriores (`?c=<base64>`) siguen funcionando como respaldo.
 
+### Arquitectura
+
+Diagramas actualizados de arquitectura, secuencias, flujos de usuario y modelo de datos:
+
+- [docs/arquitectura.md](docs/arquitectura.md)
+
 ### Pruebas
 
 ```bash

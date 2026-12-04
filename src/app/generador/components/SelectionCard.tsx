@@ -2,6 +2,7 @@
 
 import type { CatalogGroup, CatalogSubject, SelectedSubjectState } from "@/lib/catalog/types";
 import type { SubjectColor } from "../lib/colors";
+import { summarizeGroups } from "../lib/subjects";
 import { Pin, Trash2, User, Users } from "lucide-react";
 import { SubjectBadges } from "./Badges";
 
@@ -27,10 +28,12 @@ export function SelectionCard({
   const professors = Array.from(new Set(groups.map((group) => group.professor))).sort((a, b) =>
     a.localeCompare(b, "es")
   );
+  const summary = summarizeGroups(groups);
 
   return (
     <div
-      className="overflow-hidden rounded-2xl border border-[var(--kiin-border)] bg-[var(--kiin-surface)] shadow-sm"
+      data-tour="selection-card"
+      className="overflow-hidden rounded-2xl border border-[var(--kiin-border)] bg-[var(--kiin-surface)] shadow-none dark:shadow-sm"
       style={{ borderLeft: `4px solid ${color.strong}` }}
     >
       <div className="p-3">
@@ -40,13 +43,19 @@ export function SelectionCard({
               {subject.name}
             </h4>
             <div className="mt-1.5">
-              <SubjectBadges subject={subject} compact />
+              <SubjectBadges
+                subject={subject}
+                modality={summary.modality}
+                credits={summary.credits}
+                compact
+              />
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-1">
             <button
               type="button"
               onClick={() => onTogglePin(subject.id)}
+              data-tour="pin-subject"
               className={`rounded-full border p-1.5 transition ${
                 state.pinned
                   ? "border-transparent text-white"
@@ -61,6 +70,7 @@ export function SelectionCard({
             <button
               type="button"
               onClick={() => onRemove(subject.id)}
+              data-tour="remove-subject"
               className="rounded-full border border-[var(--kiin-border)] p-1.5 text-[var(--kiin-muted)] transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 dark:hover:border-rose-500/30 dark:hover:bg-rose-500/10 dark:hover:text-rose-300"
               title="Quitar materia de la selección"
             >
@@ -85,7 +95,10 @@ export function SelectionCard({
         </div>
       </div>
 
-      <div className="border-t border-[var(--kiin-border)] bg-[var(--kiin-surface-2)]/50 px-3 py-2">
+      <div
+        data-tour="pin-professor"
+        className="border-t border-[var(--kiin-border)] bg-[var(--kiin-surface-2)]/50 px-3 py-2"
+      >
         <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-[var(--kiin-subtle)]">
           Fijar profesor
         </p>

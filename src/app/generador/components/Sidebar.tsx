@@ -6,14 +6,17 @@ import {
   BookOpen,
   Check,
   ChevronDown,
+  Compass,
+  HelpCircle,
   Layers,
   RotateCcw,
   Search,
-  Sparkles,
   X,
 } from "lucide-react";
 import type { useWorkspace } from "../hooks/useWorkspace";
+import { SELECTION_TOUR_SEEN_KEY, useSelectionTour } from "../hooks/useSelectionTour";
 import { getSubjectColor, getSubjectColorFromId } from "../lib/colors";
+import { summarizeGroups } from "../lib/subjects";
 import { PeSelect } from "./PeSelect";
 import { SelectionCard } from "./SelectionCard";
 import { SubjectCard } from "./SubjectCard";
@@ -62,12 +65,39 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
     selectedModalities,
     toggleModality,
     groupsForSubject,
+    visibleGroupsForSubject,
   } = workspace;
+
+  const { startSelectionTour } = useSelectionTour();
 
   const selectedPesKey = selectedPes.join("|");
   useEffect(() => {
     setOpenSemesters({});
   }, [selectedPesKey]);
+
+  // First time the user opens Mi selección with subjects, teach the pins.
+  useEffect(() => {
+    if (tab !== "selection" || selectedSubjects.length === 0) return;
+
+    try {
+      if (localStorage.getItem(SELECTION_TOUR_SEEN_KEY)) return;
+    } catch {
+      // Storage can be unavailable; the button still opens the tour.
+    }
+
+    if (document.querySelector(".driver-popover")) return;
+
+    const timer = setTimeout(() => {
+      try {
+        if (localStorage.getItem(SELECTION_TOUR_SEEN_KEY)) return;
+      } catch {
+        // Continue and show the tour.
+      }
+      startSelectionTour();
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [tab, selectedSubjects.length, startSelectionTour]);
 
   const selectedIds = useMemo(
     () => new Set(selectedSubjects.map((selection) => selection.subjectId)),
@@ -87,9 +117,13 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
   const obligatoryModalityOptions = useMemo(
     () =>
       uniqueValues(
-        obligatorySubjects.map((subject) => subject.modality.trim()).filter(Boolean)
+        obligatorySubjects.flatMap((subject) =>
+          groupsForSubject(subject)
+            .map((group) => group.modality.trim())
+            .filter(Boolean)
+        )
       ).sort((a, b) => a.localeCompare(b, "es")),
-    [obligatorySubjects]
+    [groupsForSubject, obligatorySubjects]
   );
 
   const filteredObligatorySubjects = useMemo(
@@ -97,15 +131,17 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
       obligatorySubjects.filter(
         (subject) =>
           selectedModalities.length === 0 ||
-          selectedModalities.includes(subject.modality.trim())
+          groupsForSubject(subject).some((group) =>
+            selectedModalities.includes(group.modality)
+          )
       ),
-    [obligatorySubjects, selectedModalities]
+    [groupsForSubject, obligatorySubjects, selectedModalities]
   );
 
   const semesterBuckets = useMemo(() => {
     const buckets = new Map<number, CatalogSubject[]>();
     filteredObligatorySubjects.forEach((subject) => {
-      const groups = groupsForSubject(subject);
+      const groups = visibleGroupsForSubject(subject);
       const semesters = Array.from(
         new Set(groups.flatMap((group) => group.semesters))
       ).sort((a, b) => a - b);
@@ -123,7 +159,7 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
         semester,
         subjects: subjects.sort((a, b) => a.name.localeCompare(b.name, "es")),
       }));
-  }, [filteredObligatorySubjects, groupsForSubject]);
+  }, [filteredObligatorySubjects, visibleGroupsForSubject]);
 
   const optativeEntries = useMemo(
     () =>
@@ -146,7 +182,11 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
 
   const selectedCredits = selectedSubjects.reduce((total, selection) => {
     const subject = selectedSubjectMap.get(selection.subjectId);
-    return total + (subject?.credits ?? 0);
+    if (!subject) return total;
+    const groups = isOptativeSubject(subject)
+      ? groupsForSubject(subject)
+      : visibleGroupsForSubject(subject);
+    return total + summarizeGroups(groups).credits;
   }, 0);
 
   const invalidSubjects = selectedSubjects
@@ -154,14 +194,20 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
       selection,
       subject: selectedSubjectMap.get(selection.subjectId),
     }))
-    .filter(({ subject }) => !subject || groupsForSubject(subject).length === 0);
+    .filter(({ subject }) => {
+      if (!subject) return true;
+      const groups = isOptativeSubject(subject)
+        ? groupsForSubject(subject)
+        : visibleGroupsForSubject(subject);
+      return groups.length === 0;
+    });
 
   const selectedBySemester = useMemo(() => {
     const counts = new Map<number, number>();
     selectedSubjects.forEach((selection) => {
       const subject = selectedSubjectMap.get(selection.subjectId);
       if (!subject || isOptativeSubject(subject)) return;
-      const groups = groupsForSubject(subject);
+      const groups = visibleGroupsForSubject(subject);
       const semesters = Array.from(new Set(groups.flatMap((group) => group.semesters))).sort(
         (a, b) => a - b
       );
@@ -169,7 +215,7 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
       counts.set(semester, (counts.get(semester) ?? 0) + 1);
     });
     return counts;
-  }, [groupsForSubject, selectedSubjectMap, selectedSubjects]);
+  }, [selectedSubjectMap, selectedSubjects, visibleGroupsForSubject]);
 
   const toggleSemester = (semester: number) => {
     setOpenSemesters((previous) => ({
@@ -229,7 +275,7 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
                 : "text-[var(--kiin-muted)] hover:text-[var(--kiin-text)]"
             }`}
           >
-            <Sparkles className="h-3.5 w-3.5" /> Explorar
+            <Compass className="h-3.5 w-3.5" /> Explorar
           </button>
           <button
             type="button"
@@ -384,10 +430,6 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
                             )}
                           </div>
                         )}
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-x-0 top-full h-16 bg-gradient-to-b from-[var(--kiin-surface)] to-transparent"
-                        />
                       </div>
 
                       {semesterBuckets.length === 0 ? (
@@ -442,7 +484,7 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
                                         <SubjectCard
                                           key={subject.id}
                                           subject={subject}
-                                          groups={groupsForSubject(subject)}
+                                          groups={visibleGroupsForSubject(subject)}
                                           selected={selectedIds.has(subject.id)}
                                           color={
                                             selectedIndex >= 0
@@ -478,10 +520,6 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
                               {selectedOptativeCount} sel.
                             </span>
                           )}
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute inset-x-0 top-full h-16 bg-gradient-to-b from-[var(--kiin-surface)] to-transparent"
-                          />
                         </div>
 
                         <div className="space-y-2">
@@ -516,7 +554,20 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--kiin-subtle)]">
+                Tu selección
+              </p>
+              <button
+                type="button"
+                onClick={startSelectionTour}
+                className="inline-flex items-center gap-1 rounded-full border border-[var(--kiin-border)] bg-[var(--kiin-surface)] px-2.5 py-1 text-[10px] font-semibold text-[var(--kiin-text)] transition hover:border-[var(--kiin-primary-border)] hover:bg-[var(--kiin-primary-soft)] hover:text-[var(--kiin-primary-strong)]"
+              >
+                <HelpCircle className="h-3 w-3" /> Cómo fijar
+              </button>
+            </div>
+
+            <div data-tour="selection-summary" className="grid grid-cols-2 gap-2">
               <div className="rounded-2xl bg-[var(--kiin-surface-2)] p-3">
                 <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--kiin-subtle)]">
                   Materias
@@ -539,8 +590,10 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
               <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-[11px] text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
                 <p className="font-semibold">
                   {invalidSubjects.length}{" "}
-                  {invalidSubjects.length === 1 ? "materia no pertenece" : "materias no pertenecen"} a
-                  los planes seleccionados.
+                  {invalidSubjects.length === 1
+                    ? "materia no tiene grupos"
+                    : "materias no tienen grupos"}{" "}
+                  para los planes o filtros seleccionados.
                 </p>
                 <div className="mt-1.5 space-y-1">
                   {invalidSubjects.map(({ selection, subject }) => (
@@ -582,11 +635,14 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
                 {selectedSubjects.map((selection, index) => {
                   const subject = selectedSubjectMap.get(selection.subjectId);
                   if (!subject) return null;
+                  const groups = isOptativeSubject(subject)
+                    ? groupsForSubject(subject)
+                    : visibleGroupsForSubject(subject);
                   return (
                     <SelectionCard
                       key={selection.subjectId}
                       subject={subject}
-                      groups={groupsForSubject(subject)}
+                      groups={groups}
                       state={selection}
                       color={getSubjectColor(index)}
                       onTogglePin={togglePinSubject}

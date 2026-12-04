@@ -1,7 +1,9 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import type { CatalogGroup, CatalogSubject } from "@/lib/catalog/types";
 import type { SubjectColor } from "../lib/colors";
+import { summarizeGroups } from "../lib/subjects";
 import { CalendarDays, Check, Eye, User, Users } from "lucide-react";
 import { SubjectBadges } from "./Badges";
 import { SubjectPreview, useSubjectPreview } from "./SubjectPreview";
@@ -25,6 +27,7 @@ export function SubjectCard({
 }: SubjectCardProps) {
   const preview = useSubjectPreview();
   const professors = new Set(groups.map((group) => group.professor));
+  const summary = summarizeGroups(groups);
 
   return (
     <>
@@ -42,15 +45,16 @@ export function SubjectCard({
         }}
         className={`group relative cursor-pointer rounded-2xl border p-3 text-left transition-all duration-150 ${
           selected
-            ? "shadow-sm"
+            ? "kiin-subject-selected shadow-none dark:shadow-sm"
             : "border-[var(--kiin-border)] bg-[var(--kiin-surface)] hover:-translate-y-0.5 hover:border-[var(--kiin-primary-border)] hover:shadow-md"
         }`}
         style={
           selected
-            ? {
+            ? ({
                 borderColor: color.strong,
-                background: `linear-gradient(135deg, ${color.strong}24, var(--kiin-surface) 78%)`,
-              }
+                "--subject-tint-light": color.soft,
+                "--subject-tint-dark": `${color.strong}24`,
+              } as CSSProperties)
             : undefined
         }
         aria-pressed={selected}
@@ -76,7 +80,11 @@ export function SubjectCard({
             </div>
 
             <div className="mt-2">
-              <SubjectBadges subject={subject} />
+              <SubjectBadges
+                subject={subject}
+                modality={summary.modality}
+                credits={summary.credits}
+              />
             </div>
 
             {offeringLabel && (

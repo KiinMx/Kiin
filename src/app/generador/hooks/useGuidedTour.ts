@@ -10,7 +10,7 @@ const welcomeStep: DriveStep = {
   popover: {
     title: "Bienvenido a Kiin",
     description:
-      "Te muestro lo esencial para armar tu horario en menos de un minuto. Puedes cerrar este tour y repetirlo cuando quieras con «Cómo funciona Kiin».",
+      "Te muestro lo esencial para armar tu horario en menos de un minuto. Puedes cerrar este tour y repetirlo cuando quieras con el botón de ayuda junto a Compartir.",
   },
 };
 
@@ -18,7 +18,7 @@ const finalStep: DriveStep = {
   popover: {
     title: "Listo para empezar",
     description:
-      "Tu configuración se guarda automáticamente en este navegador. Cuando quieras repasar el tour, usa el botón «Cómo funciona Kiin» junto a Compartir.",
+      "Tu configuración se guarda automáticamente en este navegador. Cuando quieras repasar el tour, usa el botón de ayuda junto a Compartir.",
   },
 };
 
@@ -104,9 +104,9 @@ const desktopSteps: DriveStep[] = [
   {
     element: '[data-tour="export"]',
     popover: {
-      title: "Llévatelo a tu calendario",
+      title: "Exporta tu horario",
       description:
-        "Exportar descarga un archivo .ics compatible con Google Calendar, Outlook y Apple Calendar.",
+        "Descarga tu horario en PDF o PNG para compartirlo, o en .ics para Google Calendar, Outlook y Apple Calendar.",
       side: "bottom",
       align: "end",
     },
@@ -165,10 +165,31 @@ const mobileSteps: DriveStep[] = [
   finalStep,
 ];
 
-const availableSteps = (steps: DriveStep[]): DriveStep[] =>
+export const filterAvailableSteps = (steps: DriveStep[]): DriveStep[] =>
   steps.filter((step) => {
     if (typeof step.element !== "string" || !step.skipMissingElement) return true;
     return Boolean(document.querySelector(step.element));
+  });
+
+export const createKiinDriver = (
+  steps: DriveStep[],
+  onDestroyed?: () => void
+): Driver =>
+  driver({
+    showProgress: true,
+    progressText: "{{current}} de {{total}}",
+    nextBtnText: "Siguiente",
+    prevBtnText: "Atrás",
+    doneBtnText: "Listo",
+    closeBtnLabel: "Cerrar tutorial",
+    overlayColor: "#090510",
+    overlayOpacity: 0.68,
+    stagePadding: 8,
+    stageRadius: 16,
+    smoothScroll: true,
+    popoverClass: "kiin-driver",
+    steps,
+    onDestroyed,
   });
 
 export function useGuidedTour() {
@@ -180,24 +201,9 @@ export function useGuidedTour() {
     tourRef.current?.destroy();
 
     const isMobile = window.matchMedia("(max-width: 1023px)").matches;
-    const steps = availableSteps(isMobile ? mobileSteps : desktopSteps);
-    const tour = driver({
-      showProgress: true,
-      progressText: "{{current}} de {{total}}",
-      nextBtnText: "Siguiente",
-      prevBtnText: "Atrás",
-      doneBtnText: "Listo",
-      closeBtnLabel: "Cerrar tutorial",
-      overlayColor: "#090510",
-      overlayOpacity: 0.68,
-      stagePadding: 8,
-      stageRadius: 16,
-      smoothScroll: true,
-      popoverClass: "kiin-driver",
-      steps,
-      onDestroyed: () => {
-        localStorage.setItem(TOUR_SEEN_KEY, "1");
-      },
+    const steps = filterAvailableSteps(isMobile ? mobileSteps : desktopSteps);
+    const tour = createKiinDriver(steps, () => {
+      localStorage.setItem(TOUR_SEEN_KEY, "1");
     });
 
     localStorage.setItem(TOUR_SEEN_KEY, "1");

@@ -2,8 +2,9 @@
 
 import type { CatalogGroup, CatalogSubject } from "@/lib/catalog/types";
 import type { SubjectColor } from "../lib/colors";
+import { summarizeGroups } from "../lib/subjects";
 import { Clock, MapPin, User, Users, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { SubjectBadges } from "./Badges";
 
@@ -20,7 +21,6 @@ export function useSubjectPreview() {
   const cardRef = useRef<HTMLDivElement>(null);
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const mousePosition = useRef<{ x: number; y: number } | null>(null);
 
   const clearTimers = useCallback(() => {
     if (openTimer.current) clearTimeout(openTimer.current);
@@ -31,17 +31,23 @@ export function useSubjectPreview() {
 
   useEffect(() => clearTimers, [clearTimers]);
 
-  const computePosition = useCallback((cursor: { x: number; y: number } | null) => {
+  const computePosition = useCallback(() => {
     const width = 360;
     const height = 430;
-    const rect = cardRef.current?.getBoundingClientRect();
-    let left = cursor ? cursor.x + 14 : rect ? rect.right - 8 : 24;
-    let top = cursor ? cursor.y - 32 : rect ? rect.top : 96;
+    const cardRect = cardRef.current?.getBoundingClientRect();
+    const sidebar = document.getElementById("kiin-subjects-panel");
+    const sidebarRect = sidebar?.getBoundingClientRect();
+
+    // Keep the preview attached to the whole subject panel instead of
+    // following the cursor. This makes the hover feel stable and leaves the
+    // subject cards unobstructed.
+    let left = sidebarRect ? sidebarRect.right + 12 : cardRect ? cardRect.right + 12 : 24;
+    let top = cardRect ? cardRect.top - 8 : 96;
 
     if (left + width > window.innerWidth - 12) {
-      left = cursor ? cursor.x - width - 14 : rect ? rect.left - width + 8 : 12;
+      left = Math.max(12, window.innerWidth - width - 12);
     }
-    left = Math.max(12, Math.min(left, window.innerWidth - width - 12));
+    left = Math.max(12, left);
     top = Math.max(12, Math.min(top, window.innerHeight - height - 12));
     return { top, left };
   }, []);
@@ -54,19 +60,15 @@ export function useSubjectPreview() {
   }, []);
 
   const bindHandlers = {
-    onMouseEnter: (event: MouseEvent) => {
+    onMouseEnter: () => {
       if (mode === "touch" || !window.matchMedia("(hover: hover)").matches) return;
       if (closeTimer.current) clearTimeout(closeTimer.current);
-      mousePosition.current = { x: event.clientX, y: event.clientY };
       if (mode === "hover") return;
       if (openTimer.current) clearTimeout(openTimer.current);
       openTimer.current = setTimeout(() => {
-        setPosition(computePosition(mousePosition.current));
+        setPosition(computePosition());
         setMode("hover");
       }, 180);
-    },
-    onMouseMove: (event: MouseEvent) => {
-      mousePosition.current = { x: event.clientX, y: event.clientY };
     },
     onMouseLeave: () => {
       if (openTimer.current) clearTimeout(openTimer.current);
@@ -117,17 +119,23 @@ function PreviewContent({
   color,
   onClose,
   showClose,
+  maxHeight,
 }: {
   subject: CatalogSubject;
   groups: CatalogGroup[];
   color: SubjectColor;
   onClose: () => void;
   showClose: boolean;
+  maxHeight?: string;
 }) {
   const professors = Array.from(new Set(groups.map((group) => group.professor)));
+  const summary = summarizeGroups(groups);
 
   return (
-    <div className="flex max-h-[70dvh] w-full flex-col overflow-hidden rounded-3xl border border-[var(--kiin-border)] bg-[var(--kiin-surface)] text-[var(--kiin-text)] shadow-2xl">
+    <div
+      className="flex max-h-[70dvh] w-full flex-col overflow-hidden rounded-3xl border border-[var(--kiin-border)] bg-[var(--kiin-surface)] text-[var(--kiin-text)] shadow-2xl"
+      style={{ maxHeight }}
+    >
       <div
         className="flex items-start justify-between gap-3 border-b border-[var(--kiin-border)] px-4 py-3"
         style={{
@@ -143,7 +151,11 @@ function PreviewContent({
             <h3 className="truncate text-sm font-semibold tracking-tight">{subject.name}</h3>
           </div>
           <div className="mt-2">
-            <SubjectBadges subject={subject} />
+            <SubjectBadges
+              subject={subject}
+              modality={summary.modality}
+              credits={summary.credits}
+            />
           </div>
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--kiin-muted)]">
             <span className="inline-flex items-center gap-1">
@@ -153,7 +165,7 @@ function PreviewContent({
               <User className="h-3 w-3" /> {professors.length}{" "}
               {professors.length === 1 ? "profesor" : "profesores"}
             </span>
-            {subject.credits > 0 && <span>{subject.credits} créditos</span>}
+            {summary.credits > 0 && <span>{summary.credits} créditos</span>}
           </p>
         </div>
         {showClose && (
@@ -280,6 +292,7 @@ export function SubjectPreview({
         color={color}
         onClose={onClose}
         showClose={false}
+        maxHeight={`${Math.max(240, window.innerHeight - position.top - 12)}px`}
       />
     </div>,
     document.body

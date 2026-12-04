@@ -14,10 +14,11 @@ const geistSans = localFont({
   variable: "--font-geist-sans",
   weight: "100 900",
 });
-const geistMono = localFont({
+const quicksand = localFont({
   src: "./fonts/Quicksand.ttf",
   variable: "--font-quicksand",
-  weight: "100 900",
+  weight: "300 700",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -43,7 +44,7 @@ export default function RootLayout({
       <head>
         <AdSense pId="2263575229671406" />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} flex flex-col antialiased  h-screen`}>
+      <body className={`${geistSans.variable} ${quicksand.variable} flex flex-col antialiased  h-screen`}>
         <ThemeProvider>
           <SupabaseProvider>
             <NavBar links={links} />

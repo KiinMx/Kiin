@@ -41,9 +41,19 @@ export function modalityClass(modality?: string): string {
 interface SubjectBadgesProps {
   subject: CatalogSubject;
   compact?: boolean;
+  modality?: string;
+  credits?: number;
 }
 
-export function SubjectBadges({ subject, compact = false }: SubjectBadgesProps) {
+export function SubjectBadges({
+  subject,
+  compact = false,
+  modality,
+  credits,
+}: SubjectBadgesProps) {
+  const displayModality = modality ?? subject.modality;
+  const displayCredits = credits ?? subject.credits;
+
   return (
     <div className="flex flex-wrap items-center gap-1.5">
       {subject.type && (
@@ -51,18 +61,18 @@ export function SubjectBadges({ subject, compact = false }: SubjectBadgesProps) 
           {subject.type}
         </span>
       )}
-      {subject.modality && (
+      {displayModality && (
         <span
           className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${modalityClass(
-            subject.modality
+            displayModality
           )}`}
         >
-          {subject.modality}
+          {displayModality}
         </span>
       )}
-      {!compact && subject.credits > 0 && (
+      {!compact && displayCredits > 0 && (
         <span className="rounded-full bg-[var(--kiin-surface-2)] px-2 py-0.5 text-[10px] font-semibold text-[var(--kiin-muted)] ring-1 ring-[var(--kiin-border)]">
-          {subject.credits} cr.
+          {displayCredits} cr.
         </span>
       )}
     </div>

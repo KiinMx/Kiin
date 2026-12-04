@@ -1,3 +1,5 @@
+> **Documento histórico.** Describe la arquitectura anterior basada en `src/domain` e `src/infrastructure`, que ya fue eliminada. La arquitectura actual está en [arquitectura.md](./arquitectura.md).
+
 ```mermaid
 classDiagram 
 

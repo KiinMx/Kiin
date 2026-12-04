@@ -383,7 +383,6 @@ const buildCatalog = (rows: RawRow[], file: ExcelFileInfo): Catalog => {
       }
       existing.credits = Math.max(existing.credits, row.credits);
       if (!existing.type) existing.type = row.type;
-      if (!existing.modality) existing.modality = row.modality;
     }
 
     // Stable synthetic id when the source row has no explicit id.
@@ -396,6 +395,15 @@ const buildCatalog = (rows: RawRow[], file: ExcelFileInfo): Catalog => {
       return groupDelta !== 0 ? groupDelta : a.professor.localeCompare(b.professor, "es");
     });
     subject.professors.sort((a, b) => a.localeCompare(b, "es"));
+
+    // Modality belongs to each group. The subject-level value is only a
+    // fallback for consumers that do not have a selected PE/filter context.
+    const modalities = Array.from(
+      new Set(subject.groups.map((group) => group.modality.trim()).filter(Boolean))
+    );
+    subject.modality =
+      modalities.length === 0 ? "" : modalities.length === 1 ? modalities[0] : "Mixta";
+
     return subject;
   });
 

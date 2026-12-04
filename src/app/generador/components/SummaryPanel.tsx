@@ -5,6 +5,7 @@ import type { SubjectColor } from "../lib/colors";
 import { getSubjectColorFromId } from "../lib/colors";
 import { BookOpen, CalendarDays, CheckCircle2, Clock3, MapPin, User, X } from "lucide-react";
 import type { ReactNode } from "react";
+import { modalityClass, typeClass } from "./Badges";
 import { CalendarActions } from "./CalendarActions";
 
 interface SummaryPanelProps {
@@ -12,6 +13,7 @@ interface SummaryPanelProps {
   selectedSubjectMap: Map<string, CatalogSubject>;
   colorBySubject: Record<string, SubjectColor>;
   periodLabel: string;
+  catalogDateLabel?: string | null;
   onNotify: (message: string, tone?: "success" | "info" | "warning") => void;
   onClose?: () => void;
 }
@@ -21,6 +23,7 @@ export function SummaryPanel({
   selectedSubjectMap,
   colorBySubject,
   periodLabel,
+  catalogDateLabel,
   onNotify,
   onClose,
 }: SummaryPanelProps) {
@@ -65,6 +68,17 @@ export function SummaryPanel({
           </div>
         ) : (
           <div className="space-y-3">
+            <div
+              className={`flex items-center gap-2 rounded-2xl px-3 py-2 text-[10px] font-semibold ${
+                combination.hasConflict
+                  ? "bg-rose-50 text-rose-700 ring-1 ring-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/20"
+                  : "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/20"
+              }`}
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              {combination.hasConflict ? "Este horario tiene choques" : "Sin choques de horario"}
+            </div>
+
             <div className="grid grid-cols-2 gap-2">
               <Metric label="Materias" value={String(combination.groups.length)} />
               <Metric label="Créditos" value={String(combination.totalCredits)} accent />
@@ -84,22 +98,13 @@ export function SummaryPanel({
               />
             </div>
 
-            <div
-              className={`flex items-center gap-2 rounded-2xl px-3 py-2 text-[10px] font-semibold ${
-                combination.hasConflict
-                  ? "bg-rose-50 text-rose-700 ring-1 ring-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/20"
-                  : "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/20"
-              }`}
-            >
-              <CheckCircle2 className="h-3.5 w-3.5" />
-              {combination.hasConflict ? "Este horario tiene choques" : "Sin choques de horario"}
-            </div>
-
             <div className="space-y-2">
               {combination.groups.map((group) => {
                 const subject = selectedSubjectMap.get(group.subjectId);
                 const color =
                   colorBySubject[group.subjectId] ?? getSubjectColorFromId(group.subjectId);
+                const type = subject?.type || group.type;
+                const modality = group.modality || subject?.modality;
 
                 return (
                   <div
@@ -119,16 +124,37 @@ export function SummaryPanel({
                           </p>
                         </div>
                         <span
-                          className="shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold text-white"
+                          className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[9px] font-bold text-white"
                           style={{ backgroundColor: color.strong }}
                         >
-                          {group.group}
+                          Grupo {group.group}
                         </span>
                       </div>
 
-                      <div className="mt-2 flex items-center justify-between text-[9px] font-medium text-[var(--kiin-subtle)]">
-                        <span>{subject?.type || group.type}</span>
-                        <span>{group.credits} créditos</span>
+                      <div className="mt-2 flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 flex-wrap items-center gap-1">
+                          {type && (
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[9px] font-medium ${typeClass(
+                                type
+                              )}`}
+                            >
+                              {type}
+                            </span>
+                          )}
+                          {modality && (
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[9px] font-medium ${modalityClass(
+                                modality
+                              )}`}
+                            >
+                              {modality}
+                            </span>
+                          )}
+                        </div>
+                        <span className="shrink-0 whitespace-nowrap text-[9px] font-medium text-[var(--kiin-subtle)]">
+                          {group.credits} créditos
+                        </span>
                       </div>
 
                       {group.slots.length === 0 ? (
@@ -166,6 +192,8 @@ export function SummaryPanel({
               <CalendarActions
                 groups={combination.groups}
                 periodLabel={periodLabel}
+                catalogDateLabel={catalogDateLabel}
+                colorBySubject={colorBySubject}
                 onNotify={onNotify}
               />
             </div>

@@ -6,6 +6,13 @@ const FloatingWhatsAppButton: React.FC = () => {
     const pathname = usePathname()
     const [isVisible, setIsVisible] = useState(true)
     const [isExpanded, setIsExpanded] = useState(false)
+    const isGenerator = pathname?.startsWith('/generador') ?? false
+    // The generator's mobile layout already has a bottom nav and a summary
+    // sheet. On desktop, keep the button at the bottom-left of the main area
+    // (after the 350px sidebar) so it doesn't cover the subject panel.
+    const positionClass = isGenerator
+        ? 'hidden lg:block lg:left-[374px]'
+        : 'left-6'
 
     // Auto-ocultar después de 10 segundos en la primera visita
     useEffect(() => {
@@ -28,21 +35,17 @@ const FloatingWhatsAppButton: React.FC = () => {
         window.open('https://chat.whatsapp.com/FE1i4DqAYE3DzsOTtRlRag?mode=ac_t', '_blank', 'noopener,noreferrer')
     }
 
-    // The generator has its own mobile navigation and summary drawer; a floating
-    // chat button would cover the schedule controls on small screens.
-    if (pathname?.startsWith('/generador')) return null
-
     return (
         <>
             {/* Botón principal flotante */}
             <div
-                className={`fixed bottom-6 right-6 z-50 transition-all duration-300 transform ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0'
+                className={`fixed bottom-6 ${positionClass} z-50 transition-all duration-300 transform ${isVisible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-[calc(100%+1.5rem)] opacity-0'
                     }`}
             >
                 <div className="relative">
                     {/* Mensaje expandido */}
                     {isExpanded && (
-                        <div className="absolute bottom-16 right-0 mb-2 w-80 max-w-[80vw] bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-4 animate-in slide-in-from-bottom-2 duration-200">
+                        <div className="absolute bottom-16 left-0 mb-2 w-80 max-w-[80vw] bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-4 animate-in slide-in-from-bottom-2 duration-200">
                             <div className="text-sm text-gray-700 dark:text-gray-300 mb-3">
                                 <strong className="text-gray-900 dark:text-white">¿Encontraste algún error o necesitas ayuda?</strong>
                             </div>
@@ -64,7 +67,7 @@ const FloatingWhatsAppButton: React.FC = () => {
                             </button>
 
                             {/* Flecha apuntando al botón */}
-                            <div className="absolute -bottom-2 right-6 w-4 h-4 bg-white dark:bg-gray-800 border-r border-b border-gray-200 dark:border-gray-700 transform rotate-45"></div>
+                            <div className="absolute -bottom-2 left-6 w-4 h-4 bg-white dark:bg-gray-800 border-r border-b border-gray-200 dark:border-gray-700 transform rotate-45"></div>
                         </div>
                     )}
 
@@ -92,7 +95,7 @@ const FloatingWhatsAppButton: React.FC = () => {
             {!isVisible && (
                 <button
                     onClick={handleToggleVisibility}
-                    className="fixed bottom-6 right-6 z-50 bg-gray-600 hover:bg-gray-700 text-white p-2 rounded-full shadow-lg transition-all duration-200 opacity-50 hover:opacity-100"
+                    className={`fixed bottom-6 ${positionClass} z-50 bg-gray-600 hover:bg-gray-700 text-white p-2 rounded-full shadow-lg transition-all duration-200 opacity-50 hover:opacity-100`}
                     aria-label="Mostrar ayuda"
                 >
                     <svg
@@ -115,7 +118,7 @@ const FloatingWhatsAppButton: React.FC = () => {
             {isVisible && (
                 <button
                     onClick={handleToggleVisibility}
-                    className="fixed bottom-20 right-6 z-50 bg-gray-600 hover:bg-gray-700 text-white p-2 rounded-full shadow-lg transition-all duration-200 opacity-75 hover:opacity-100"
+                    className={`fixed bottom-20 ${positionClass} z-50 bg-gray-600 hover:bg-gray-700 text-white p-2 rounded-full shadow-lg transition-all duration-200 opacity-75 hover:opacity-100`}
                     aria-label="Ocultar ayuda"
                 >
                     <svg

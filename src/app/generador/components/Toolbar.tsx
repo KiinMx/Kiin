@@ -11,8 +11,7 @@ import {
   Clock3,
   GraduationCap,
   ListFilter,
-  Share2,
-  Sparkles,
+  Share2
 } from "lucide-react";
 import type { ReactNode } from "react";
 

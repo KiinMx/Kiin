@@ -84,9 +84,7 @@ export function Toolbar({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--kiin-primary-soft)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--kiin-primary-strong)]">
-              <Sparkles className="h-3 w-3" /> Tu horario
-            </span>
+            
             {periodLabel && (
               <span className="inline-flex items-center gap-1 rounded-full bg-[var(--kiin-surface-2)] px-2.5 py-1 text-[10px] font-semibold text-[var(--kiin-muted)] ring-1 ring-[var(--kiin-border)]">
                 <CalendarDays className="h-3 w-3" /> {periodLabel}

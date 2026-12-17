@@ -13,7 +13,36 @@ import {
   ListFilter,
   Share2
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
+
+function BuyMeCoffeeButton() {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src = "https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js";
+    script.setAttribute("data-name", "bmc-button");
+    script.setAttribute("data-slug", "ikino");
+    script.setAttribute("data-color", "#FFDD00");
+    script.setAttribute("data-emoji", "☕");
+    script.setAttribute("data-font", "Poppins");
+    script.setAttribute("data-text", "Invítame un café");
+    script.setAttribute("data-outline-color", "#000000");
+    script.setAttribute("data-font-color", "#000000");
+    script.setAttribute("data-coffee-color", "#ffffff");
+    container.appendChild(script);
+
+    return () => {
+      container.innerHTML = "";
+    };
+  }, []);
+
+  return <div ref={containerRef} className="inline-flex items-center" />;
+}
 
 interface ToolbarProps {
   periodLabel?: string;
@@ -83,7 +112,7 @@ export function Toolbar({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            
+            <BuyMeCoffeeButton />
             {periodLabel && (
               <span className="inline-flex items-center gap-1 rounded-full bg-[var(--kiin-surface-2)] px-2.5 py-1 text-[10px] font-semibold text-[var(--kiin-muted)] ring-1 ring-[var(--kiin-border)]">
                 <CalendarDays className="h-3 w-3" /> {periodLabel}

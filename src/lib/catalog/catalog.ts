@@ -225,6 +225,22 @@ const findRoomColumn = (headers: string[], day: Day, dayIndex: number): number =
   );
 };
 
+const getHeaderValues = (worksheet: ExcelJS.Worksheet): string[] => {
+  const headers: string[] = [];
+  worksheet.getRow(1).eachCell({ includeEmpty: true }, (cell, colNumber) => {
+    headers[colNumber - 1] = normalizeHeader(cellText(cell.value));
+  });
+  return headers;
+};
+
+const isCatalogWorksheet = (worksheet: ExcelJS.Worksheet): boolean => {
+  const headers = getHeaderValues(worksheet);
+  return (
+    findColumnIndex(headers, HEADER_ALIASES.subject) >= 0 &&
+    findColumnIndex(headers, HEADER_ALIASES.pe) >= 0
+  );
+};
+
 const readRows = (worksheet: ExcelJS.Worksheet): RawRow[] => {
   const headerRow = worksheet.getRow(1);
   const headers: string[] = [];
@@ -457,7 +473,12 @@ export async function getCatalog(): Promise<Catalog> {
 
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.readFile(file.fullPath);
-  const worksheet = workbook.worksheets[0];
+  // Updated files may include empty leading sheets (e.g. "Hoja1"), so pick
+  // the sheet that actually contains the schedule headers.
+  const worksheet =
+    workbook.worksheets.find((sheet) => sheet.rowCount > 0 && isCatalogWorksheet(sheet)) ??
+    workbook.worksheets.find((sheet) => sheet.rowCount > 0) ??
+    workbook.worksheets[0];
   if (!worksheet) {
     throw new Error("El archivo de horarios no contiene hojas de cálculo.");
   }

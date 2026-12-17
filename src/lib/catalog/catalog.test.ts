@@ -21,8 +21,10 @@ describe("catalog", () => {
     clearCatalogCache();
     const catalog = await getCatalog();
 
-    expect(catalog.filename).toContain("enero_mayo_2027");
-    expect(catalog.version).toContain("03.12.2026");
+    expect(catalog.filename).toBe(
+      "data_Horarios_enero_mayo_2027_difusion_17diciembre2026_17.12.2026.xlsx"
+    );
+    expect(catalog.version).toContain("17.12.2026");
     expect(catalog.periodLabel.toLowerCase()).toContain("enero");
     expect(catalog.stats.subjects).toBeGreaterThan(200);
     expect(catalog.stats.groups).toBeGreaterThan(300);

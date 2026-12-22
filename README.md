@@ -114,7 +114,8 @@ Los enlaces largos anteriores (`?c=<base64>`) siguen funcionando como respaldo.
 
 Diagramas actualizados de arquitectura, secuencias, flujos de usuario y modelo de datos:
 
-- [docs/arquitectura.md](docs/arquitectura.md)
+- [docs/revision-diseno-kiin.md](docs/revision-diseno-kiin.md) — revision de diseno multi-facultad (incremento v1)
+- Documentacion previa obsoleta en [docs/archive/](docs/archive/)
 
 ### Pruebas
 

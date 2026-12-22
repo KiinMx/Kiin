@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# excel lock/temp files
+~$*
+
+# opencode agent skills (installed artifacts, pinned by skills-lock.json)
+/.agents
+
+# nested independent repo
+/Clock-in

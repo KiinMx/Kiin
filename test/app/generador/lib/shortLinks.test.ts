@@ -3,8 +3,8 @@ import {
   createSharedWorkspaceCode,
   fetchSharedWorkspace,
   resolveWorkspaceFromCode,
-} from "./shortLinks";
-import { encodeWorkspace, type WorkspaceConfig } from "./urlState";
+} from "@/app/generador/lib/shortLinks";
+import { encodeWorkspace, type WorkspaceConfig } from "@/app/generador/lib/urlState";
 
 jest.mock("@/utils/supabaseClient", () => ({
   __esModule: true,

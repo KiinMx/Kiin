@@ -1,8 +1,8 @@
 import fs from "fs";
 import path from "path";
-import { offerToCanonicalCsv } from "./csvCodec";
-import { validateCanonicalCsv } from "./validator";
-import type { OfferProvenance } from "./types";
+import { offerToCanonicalCsv } from "@/lib/offers/csvCodec";
+import { validateCanonicalCsv } from "@/lib/offers/validator";
+import type { OfferProvenance } from "@/lib/offers/types";
 
 const baseProvenance: OfferProvenance = {
   kind: "csv-import",

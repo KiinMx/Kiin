@@ -1,5 +1,5 @@
 import type { CatalogGroup, CatalogSubject } from "@/lib/catalog/types";
-import { generateSchedules } from "./generator";
+import { generateSchedules } from "@/app/generador/lib/generator";
 
 const buildGroup = (
   id: string,

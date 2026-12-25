@@ -1,5 +1,5 @@
 import type { CatalogGroup, CatalogSlot, CatalogSubject, Day } from "@/lib/catalog/types";
-import { generateSchedules, sortCombinations, type SubjectSelection } from "./generator";
+import { generateSchedules, sortCombinations, type SubjectSelection } from "@/app/generador/lib/generator";
 
 const slot = (day: Day, start: string, end: string): CatalogSlot => {
   const [startHour, startMinute] = start.split(":").map(Number);

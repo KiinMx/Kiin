@@ -1,14 +1,14 @@
 import { buildOfferKey } from "@/lib/offers/ids";
 import { computeSha256Hex } from "@/lib/offers/offerService";
 import type { CommonOffer } from "@/lib/offers/types";
-import { verifyOfferBytesChecksum } from "./offerClient";
+import { verifyOfferBytesChecksum } from "@/app/generador/lib/offerClient";
 import {
   cacheFillOffer,
   clearMemoryOfferCache,
   getCoursesBySubject,
   getOfferMeta,
   getSubjectsByOffer,
-} from "./offerDb";
+} from "@/app/generador/lib/offerDb";
 
 const makeOffer = (faculty: string, period: string, versionSeq: number): CommonOffer => ({
   schemaVersion: "1",

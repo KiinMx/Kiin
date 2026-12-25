@@ -1,5 +1,5 @@
-import { offerToCanonicalCsv, parseCsvRfc4180 } from "./csvCodec";
-import type { CommonOffer } from "./types";
+import { offerToCanonicalCsv, parseCsvRfc4180 } from "@/lib/offers/csvCodec";
+import type { CommonOffer } from "@/lib/offers/types";
 
 describe("offers/csvCodec (RFC 4180)", () => {
   it("parses quoted fields, escaped quotes, CRLF and embedded newlines", () => {

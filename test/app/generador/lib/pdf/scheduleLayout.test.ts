@@ -5,7 +5,7 @@ import {
   formatHourMark,
   groupSlotLabel,
   summarizeExport,
-} from "./scheduleLayout";
+} from "@/app/generador/lib/pdf/scheduleLayout";
 
 const group = (overrides: Partial<CatalogGroup> = {}): CatalogGroup => ({
   id: "calculo-1",

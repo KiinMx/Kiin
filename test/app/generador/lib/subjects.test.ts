@@ -1,5 +1,5 @@
 import type { CatalogGroup } from "@/lib/catalog/types";
-import { summarizeGroups } from "./subjects";
+import { summarizeGroups } from "@/app/generador/lib/subjects";
 
 const group = (modality: string, credits: number): CatalogGroup => ({
   id: `${modality}-${credits}`,

@@ -1,5 +1,5 @@
 import type { CatalogGroup } from "@/lib/catalog/types";
-import { generateIcsContent, getSemesterRange } from "./ics";
+import { generateIcsContent, getSemesterRange } from "@/app/generador/lib/ics";
 
 const group: CatalogGroup = {
   id: "calculo-1",

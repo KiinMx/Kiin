@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-import { GET } from "./route";
+import { GET } from "@/app/api/cron/keepalive/route";
 import * as serverSupabase from "@/lib/supabase/server";
 
 jest.mock("@/lib/supabase/server");

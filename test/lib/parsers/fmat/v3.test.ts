@@ -4,7 +4,7 @@
 import fs from "fs";
 import path from "path";
 import { validateCanonicalCsv } from "@/lib/offers/validator";
-import { fmatParserV3 } from "./v3";
+import { fmatParserV3 } from "@/lib/parsers/fmat/v3";
 
 describe("parsers/fmat/v3", () => {
   it("parses real latest FMAT xlsx into canonical CSV passing Validator with single Profesor column", async () => {

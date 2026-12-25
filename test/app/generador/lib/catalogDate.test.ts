@@ -1,5 +1,5 @@
 import type { Catalog } from "@/lib/catalog/types";
-import { getCatalogDateLabel } from "./catalogDate";
+import { getCatalogDateLabel } from "@/app/generador/lib/catalogDate";
 
 const catalog = (version: string, filename = ""): Catalog =>
   ({ version, filename } as Catalog);

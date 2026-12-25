@@ -8,7 +8,7 @@ import {
   parsePeList,
   parseSemesters,
   parseTimeToMinutes,
-} from "./ids";
+} from "@/lib/offers/ids";
 
 describe("offers/ids (frozen contracts)", () => {
   it("normalizes subjectId using the exact legacy catalog.ts rule (spaces, no hyphens)", () => {

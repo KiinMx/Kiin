@@ -4,7 +4,7 @@ import {
   isShortWorkspaceCode,
   normalizeWorkspaceConfig,
   type WorkspaceConfig,
-} from "./urlState";
+} from "@/app/generador/lib/urlState";
 
 describe("workspace URL state", () => {
   const config: WorkspaceConfig = {

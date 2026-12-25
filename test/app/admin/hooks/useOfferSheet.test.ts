@@ -1,6 +1,6 @@
 import { offerToCanonicalCsv } from "@/lib/offers/csvCodec";
 import type { Course } from "@/lib/offers/types";
-import { applyDaySessionUpdate, isMultiSessionDay } from "./useOfferSheet";
+import { applyDaySessionUpdate, isMultiSessionDay } from "@/app/admin/hooks/useOfferSheet";
 
 const sampleCourses: Course[] = [
   {

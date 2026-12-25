@@ -1,4 +1,4 @@
-import { clearCatalogCache, getCatalog, parsePeList, parseSemesters } from "./catalog";
+import { clearCatalogCache, getCatalog, parsePeList, parseSemesters } from "@/lib/catalog/catalog";
 
 describe("catalog", () => {
   it("normalizes semester expressions used by the official file", () => {

@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { computeOfferDiff } from "./offerDiff";
-import { computeSha256Hex, IMMUTABLE_CACHE_CONTROL, importOffer } from "./offerService";
-import type { CommonOffer } from "./types";
+import { computeOfferDiff } from "@/lib/offers/offerDiff";
+import { computeSha256Hex, IMMUTABLE_CACHE_CONTROL, importOffer } from "@/lib/offers/offerService";
+import type { CommonOffer } from "@/lib/offers/types";
 
 const sampleOffer: CommonOffer = {
   schemaVersion: "1",

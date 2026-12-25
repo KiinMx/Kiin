@@ -156,3 +156,26 @@ Si tienes dudas o encuentras problemas:
 - Mantén un ambiente colaborativo y positivo
 
 ¡Gracias por contribuir a Kiin! 🚀
+
+
+## Kiin v2 Multi-facultad (Incremento v1)
+
+### Desarrollo local sin credenciales (`isDevMode`)
+- Cuando no hay variables `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `/api/manifest` sirve automáticamente los fixtures locales en `public/fixtures/`:
+  - `/generador/fac/fmat` → `public/fixtures/fmat-dev-offer.json`
+  - `/generador/fac/arqui` → `public/fixtures/arqui-dev-offer.json`
+- `/generador` sin `?c=` muestra el selector de facultades; `/generador?c=<code>` redirige a `/generador/fac/fmat?c=<code>`.
+
+### Agregar una nueva facultad
+- **Solo CSV canónico (sin deploy):** insertar una fila en `public.faculties` y asignar administradores en `public.faculty_members`. Desde `/admin/fac/[id]` podrán importar CSV canónicos (`schemaVersion: "1"`, columna única `Profesor`, `Sábado / Aula sábado` opcionales).
+- **Con parser estático (Excel u otro formato estructurado):** crear `src/lib/parsers/<fac>/v1.ts` implementando `StaticParserModule` (con import dinámico de `exceljs` para no contaminar el bundle de `/generador`), registrarlo en `src/lib/parsers/registry.ts` y agregar fixtures de regresión en Jest.
+
+### Migraciones de Supabase
+1. `supabase/migrations/20261203213000_shared_workspaces.sql`
+2. `supabase/migrations/20261224180000_multifaculty_offers_v1.sql`
+3. `supabase/migrations/20261224180500_shared_workspaces_v3.sql`
+
+### Respaldo manual
+```bash
+KIIN_BASE_URL=https://tu-dominio.vercel.app node scripts/export-backup.mjs
+```

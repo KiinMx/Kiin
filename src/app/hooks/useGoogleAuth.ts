@@ -1,19 +1,18 @@
-import { useSupabaseClient } from '@supabase/auth-helpers-react';
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export function useGoogleAuth() {
-  const supabase = useSupabaseClient();
-
   const signInWithGoogle = async () => {
+    const supabase = createSupabaseBrowserClient();
     const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
+      provider: "google",
       options: {
-        scopes: 'https://www.googleapis.com/auth/calendar.events.owned',
+        scopes: "https://www.googleapis.com/auth/calendar.events.owned",
         redirectTo: window.location.href,
       },
     });
 
     if (error) {
-      console.error('OAuth redirect error:', error);
+      console.error("OAuth redirect error:", error);
       throw error;
     }
   };

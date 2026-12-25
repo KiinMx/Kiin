@@ -1,6 +1,6 @@
-export type Day = "Lunes" | "Martes" | "Miércoles" | "Jueves" | "Viernes";
+export type Day = "Lunes" | "Martes" | "Miércoles" | "Jueves" | "Viernes" | "Sábado";
 
-export const DAYS: Day[] = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
+export const DAYS: Day[] = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 
 export interface CatalogSlot {
   day: Day;

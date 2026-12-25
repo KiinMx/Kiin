@@ -1,14 +1,11 @@
-// app/components/SupabaseProvider.tsx
-'use client'
+"use client";
 
-import supabase from '@/utils/supabaseClient';
-import { SessionContextProvider } from '@supabase/auth-helpers-react';
-import { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
+/**
+ * Wrapper de compatibilidad tras retirar @supabase/auth-helpers-react.
+ * El cliente/sesión SSR ahora se gestiona mediante @supabase/ssr en src/lib/supabase/*.
+ */
 export default function SupabaseProvider({ children }: { children: ReactNode }) {
-  return (
-    <SessionContextProvider supabaseClient={supabase}>
-      {children}
-    </SessionContextProvider>
-  )
+  return <>{children}</>;
 }

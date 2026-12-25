@@ -2,7 +2,6 @@
 import { Analytics } from '@vercel/analytics/next';
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import AdSense from "./components/AdSense";
 import FloatingWhatsAppButton from "./components/FloatingWhatsAppButton";
 import NavBar from "./components/NavBar";
 import SupabaseProvider from "./components/SupabaseProvider";
@@ -41,9 +40,6 @@ export default function RootLayout({
 
   return (
     <html lang="es" suppressHydrationWarning>
-      <head>
-        <AdSense pId="2263575229671406" />
-      </head>
       <body className={`${geistSans.variable} ${quicksand.variable} flex flex-col antialiased  h-screen`}>
         <ThemeProvider>
           <SupabaseProvider>

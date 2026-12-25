@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import FloatingWhatsAppButton from "./components/FloatingWhatsAppButton";
 import NavBar from "./components/NavBar";
+import StagingBanner from "./components/StagingBanner";
 import ThemeProvider from "./components/ThemeProvider";
 import "./globals.css";
 
@@ -41,6 +42,7 @@ export default function RootLayout({
     <html lang="es" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${quicksand.variable} flex flex-col antialiased  h-screen`}>
         <ThemeProvider>
+          <StagingBanner />
           <NavBar links={links} />
           {children}
           <FloatingWhatsAppButton />

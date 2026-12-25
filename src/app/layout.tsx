@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import FloatingWhatsAppButton from "./components/FloatingWhatsAppButton";
 import NavBar from "./components/NavBar";
-import SupabaseProvider from "./components/SupabaseProvider";
 import ThemeProvider from "./components/ThemeProvider";
 import "./globals.css";
 
@@ -42,12 +41,10 @@ export default function RootLayout({
     <html lang="es" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${quicksand.variable} flex flex-col antialiased  h-screen`}>
         <ThemeProvider>
-          <SupabaseProvider>
-            <NavBar links={links} />
-            {children}
-            <FloatingWhatsAppButton />
-            <Analytics />
-          </SupabaseProvider>
+          <NavBar links={links} />
+          {children}
+          <FloatingWhatsAppButton />
+          <Analytics />
         </ThemeProvider>
       </body>
     </html>

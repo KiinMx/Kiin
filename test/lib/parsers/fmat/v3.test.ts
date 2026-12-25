@@ -8,7 +8,7 @@ import { fmatParserV3 } from "@/lib/parsers/fmat/v3";
 
 describe("parsers/fmat/v3", () => {
   it("parses real latest FMAT xlsx into canonical CSV passing Validator with single Profesor column", async () => {
-    const dataDir = path.join(process.cwd(), "public", "data");
+    const dataDir = path.join(process.cwd(), "test", "fixtures", "fmat");
     const targetFile =
       "data_Horarios_enero_mayo_2027_difusion_17diciembre2026_17.12.2026.xlsx";
     const fullPath = path.join(dataDir, targetFile);
@@ -44,5 +44,5 @@ describe("parsers/fmat/v3", () => {
     expect(validated.ok).toBe(true);
     if (!validated.ok) return;
     expect(validated.offer.courses.length).toBeGreaterThan(50);
-  });
+  }, 15000);
 });

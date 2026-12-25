@@ -1,4 +1,4 @@
-import supabase from "@/utils/supabaseClient";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   createSharedWorkspaceCode,
   fetchSharedWorkspace,
@@ -6,12 +6,14 @@ import {
 } from "@/app/generador/lib/shortLinks";
 import { encodeWorkspace, type WorkspaceConfig } from "@/app/generador/lib/urlState";
 
-jest.mock("@/utils/supabaseClient", () => ({
-  __esModule: true,
-  default: { rpc: jest.fn() },
+const mockRpc = jest.fn();
+
+jest.mock("@/lib/supabase/client", () => ({
+  createSupabaseBrowserClient: jest.fn(() => ({ rpc: mockRpc })),
 }));
 
-const rpc = supabase.rpc as unknown as jest.Mock;
+const rpc = mockRpc;
+void createSupabaseBrowserClient;
 
 const config: WorkspaceConfig = {
   version: 2,

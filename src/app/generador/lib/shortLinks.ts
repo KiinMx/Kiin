@@ -1,4 +1,4 @@
-import supabase from "@/utils/supabaseClient";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
   decodeWorkspace,
   isShortWorkspaceCode,
@@ -12,6 +12,7 @@ const READ_RPC = "get_shared_workspace";
 export async function createSharedWorkspaceCode(
   config: WorkspaceConfig
 ): Promise<string> {
+  const supabase = createSupabaseBrowserClient();
   const { data, error } = await supabase.rpc(CREATE_RPC, { payload: config });
 
   if (error) throw new Error(error.message);
@@ -27,6 +28,7 @@ export async function fetchSharedWorkspace(
 ): Promise<WorkspaceConfig | null> {
   if (!isShortWorkspaceCode(code)) return null;
 
+  const supabase = createSupabaseBrowserClient();
   const { data, error } = await supabase.rpc(READ_RPC, { share_id: code });
   if (error) throw new Error(error.message);
 

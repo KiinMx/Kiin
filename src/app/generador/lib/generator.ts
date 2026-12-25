@@ -23,6 +23,7 @@ const DAY_INDEX: Record<Day, number> = {
   Miércoles: 2,
   Jueves: 3,
   Viernes: 4,
+  Sábado: 5,
 };
 
 interface Interval {

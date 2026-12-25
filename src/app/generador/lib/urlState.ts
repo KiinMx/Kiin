@@ -2,11 +2,13 @@ import { DAYS, type Day } from "@/lib/catalog/types";
 import type { SortStrategy } from "./generator";
 
 export const WORKSPACE_STORAGE_KEY = "kiin-workspace-v2";
+export const workspaceStorageKeyForFaculty = (faculty: string): string =>
+  `kiin-workspace-v3:${faculty}`;
 export const SHORT_WORKSPACE_CODE_PATTERN = /^[a-z0-9]{7}$/;
 
 const SORT_STRATEGIES: SortStrategy[] = ["recommended", "credits", "fewest-days", "earliest"];
 
-export interface WorkspaceConfig {
+export interface WorkspaceConfigV2 {
   version: 2;
   pes: string[];
   subjects: string[];
@@ -17,6 +19,23 @@ export interface WorkspaceConfig {
   freeDays: Day[];
   sort: SortStrategy;
 }
+
+export interface WorkspaceConfigV3 {
+  version: 3;
+  faculty: string;
+  period: string;
+  offerVersion: string;
+  pes: string[];
+  subjects: string[];
+  pinned: string[];
+  pinnedProfessors: Record<string, string>;
+  k: number;
+  conflicts: boolean;
+  freeDays: Day[];
+  sort: SortStrategy;
+}
+
+export type WorkspaceConfig = WorkspaceConfigV2 | WorkspaceConfigV3;
 
 const toBase64Url = (value: string): string => {
   const bytes = new TextEncoder().encode(value);
@@ -44,7 +63,7 @@ export const encodeWorkspace = (config: WorkspaceConfig): string =>
 export const normalizeWorkspaceConfig = (value: unknown): WorkspaceConfig | null => {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
 
-  const parsed = value as Partial<WorkspaceConfig>;
+  const parsed = value as Partial<Omit<WorkspaceConfigV3, "version">> & { version?: unknown };
   if (!Array.isArray(parsed.pes) || !Array.isArray(parsed.subjects)) return null;
 
   const pinnedProfessors: Record<string, string> = {};
@@ -58,17 +77,17 @@ export const normalizeWorkspaceConfig = (value: unknown): WorkspaceConfig | null
     });
   }
 
+  const subjects = parsed.subjects.filter((item): item is string => typeof item === "string");
   const k =
     typeof parsed.k === "number" && Number.isFinite(parsed.k) && parsed.k > 0
       ? Math.floor(parsed.k)
-      : parsed.subjects.filter((value): value is string => typeof value === "string").length;
+      : subjects.length;
 
-  return {
-    version: 2,
-    pes: parsed.pes.filter((value): value is string => typeof value === "string"),
-    subjects: parsed.subjects.filter((value): value is string => typeof value === "string"),
+  const common = {
+    pes: parsed.pes.filter((item): item is string => typeof item === "string"),
+    subjects,
     pinned: Array.isArray(parsed.pinned)
-      ? parsed.pinned.filter((value): value is string => typeof value === "string")
+      ? parsed.pinned.filter((item): item is string => typeof item === "string")
       : [],
     pinnedProfessors,
     k: Math.max(1, k),
@@ -81,6 +100,29 @@ export const normalizeWorkspaceConfig = (value: unknown): WorkspaceConfig | null
       SORT_STRATEGIES.includes(parsed.sort as SortStrategy)
         ? (parsed.sort as SortStrategy)
         : "recommended",
+  };
+
+  if (
+    parsed.version === 3 &&
+    typeof parsed.faculty === "string" &&
+    parsed.faculty.trim().length > 0 &&
+    typeof parsed.period === "string" &&
+    parsed.period.trim().length > 0 &&
+    typeof parsed.offerVersion === "string" &&
+    parsed.offerVersion.trim().length > 0
+  ) {
+    return {
+      version: 3,
+      faculty: parsed.faculty.trim(),
+      period: parsed.period.trim(),
+      offerVersion: parsed.offerVersion.trim(),
+      ...common,
+    };
+  }
+
+  return {
+    version: 2,
+    ...common,
   };
 };
 
@@ -125,38 +167,68 @@ export const clearWorkspaceFromUrl = (): void => {
   );
 };
 
-export const saveWorkspaceToStorage = (config: WorkspaceConfig): string | null => {
+export const saveWorkspaceToStorage = (
+  config: WorkspaceConfig,
+  faculty?: string
+): string | null => {
   if (typeof window === "undefined") return null;
   try {
     const timestamp = new Date().toISOString();
-    localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify({ config, timestamp }));
+    const key =
+      config.version === 3
+        ? workspaceStorageKeyForFaculty(config.faculty)
+        : faculty
+        ? workspaceStorageKeyForFaculty(faculty)
+        : WORKSPACE_STORAGE_KEY;
+    localStorage.setItem(key, JSON.stringify({ config, timestamp }));
     return timestamp;
   } catch {
     return null;
   }
 };
 
-export const readWorkspaceFromStorage = (): {
+export const readWorkspaceFromStorage = (
+  faculty?: string
+): {
   config: WorkspaceConfig;
   timestamp: string;
 } | null => {
   if (typeof window === "undefined") return null;
   try {
-    const raw = localStorage.getItem(WORKSPACE_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as { config?: WorkspaceConfig; timestamp?: string };
-    if (!parsed.config) return null;
-    return {
-      config: parsed.config,
-      timestamp: parsed.timestamp ?? new Date().toISOString(),
-    };
+    const keysToCheck = faculty
+      ? [
+          workspaceStorageKeyForFaculty(faculty),
+          ...(faculty === "fmat" ? [WORKSPACE_STORAGE_KEY] : []),
+        ]
+      : [WORKSPACE_STORAGE_KEY];
+
+    for (const key of keysToCheck) {
+      const raw = localStorage.getItem(key);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw) as { config?: unknown; timestamp?: string };
+      const normalized = normalizeWorkspaceConfig(parsed.config);
+      if (normalized) {
+        return {
+          config: normalized,
+          timestamp: parsed.timestamp ?? new Date().toISOString(),
+        };
+      }
+    }
+    return null;
   } catch {
     return null;
   }
 };
 
-export const clearWorkspaceFromStorage = (): void => {
+export const clearWorkspaceFromStorage = (faculty?: string): void => {
   if (typeof window === "undefined") return;
+  if (faculty) {
+    localStorage.removeItem(workspaceStorageKeyForFaculty(faculty));
+    if (faculty === "fmat") {
+      localStorage.removeItem(WORKSPACE_STORAGE_KEY);
+    }
+    return;
+  }
   localStorage.removeItem(WORKSPACE_STORAGE_KEY);
 };
 
@@ -169,14 +241,16 @@ export const buildWorkspaceConfig = (input: {
   includeConflicts: boolean;
   freeDays: Day[];
   sort: SortStrategy;
+  faculty?: string;
+  period?: string;
+  offerVersion?: string;
 }): WorkspaceConfig => {
   const pinnedProfessorsFiltered: Record<string, string> = {};
   Object.entries(input.pinnedProfessors).forEach(([subjectId, professor]) => {
     if (professor) pinnedProfessorsFiltered[subjectId] = professor;
   });
 
-  return {
-    version: 2,
+  const common = {
     pes: input.selectedPes,
     subjects: input.selectedSubjectIds,
     pinned: input.pinnedSubjectIds,
@@ -185,5 +259,20 @@ export const buildWorkspaceConfig = (input: {
     conflicts: input.includeConflicts,
     freeDays: input.freeDays,
     sort: input.sort,
+  };
+
+  if (input.faculty && input.period && input.offerVersion) {
+    return {
+      version: 3,
+      faculty: input.faculty,
+      period: input.period,
+      offerVersion: input.offerVersion,
+      ...common,
+    };
+  }
+
+  return {
+    version: 2,
+    ...common,
   };
 };

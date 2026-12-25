@@ -62,4 +62,36 @@ describe("workspace URL state", () => {
       sort: "recommended",
     });
   });
+
+  it("round-trips WorkspaceConfig v3 anchored to faculty, period and offerVersion", () => {
+    const v3: WorkspaceConfig = {
+      version: 3,
+      faculty: "arqui",
+      period: "2027-1",
+      offerVersion: "2_2026.12.24",
+      pes: ["ARQ"],
+      subjects: ["composicion arquitectonica"],
+      pinned: ["composicion arquitectonica"],
+      pinnedProfessors: { "composicion arquitectonica": "gerardo carrera ordaz" },
+      k: 1,
+      conflicts: false,
+      freeDays: ["Sábado"],
+      sort: "recommended",
+    };
+
+    const encoded = encodeWorkspace(v3);
+    expect(decodeWorkspace(encoded)).toEqual(v3);
+  });
+
+  it("falls back to v2 when v3 payload is missing anchor fields", () => {
+    const normalized = normalizeWorkspaceConfig({
+      version: 3,
+      faculty: "arqui",
+      period: "",
+      offerVersion: "",
+      pes: ["ARQ"],
+      subjects: ["composicion arquitectonica"],
+    });
+    expect(normalized?.version).toBe(2);
+  });
 });

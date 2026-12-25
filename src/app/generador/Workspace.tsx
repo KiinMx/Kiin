@@ -17,10 +17,16 @@ import { Sidebar } from "./components/Sidebar";
 import { SummaryPanel } from "./components/SummaryPanel";
 import { Toast } from "./components/Toast";
 import { Toolbar } from "./components/Toolbar";
+import { VersionBadge } from "./components/VersionBadge";
 import { TOUR_SEEN_KEY, useGuidedTour } from "./hooks/useGuidedTour";
 
-export default function Workspace() {
-  const workspace = useWorkspace();
+export interface WorkspaceProps {
+  facultyId?: string;
+  periodCode?: string;
+}
+
+export default function Workspace({ facultyId, periodCode }: WorkspaceProps = {}) {
+  const workspace = useWorkspace({ facultyId, periodCode });
   const { startTour } = useGuidedTour();
   const [leftOpen, setLeftOpen] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
@@ -30,6 +36,10 @@ export default function Workspace() {
 
   const {
     catalog,
+    activeVersionId,
+    currentVersionId,
+    isHistoricalVersion,
+    migrateToCurrent,
     isLoading,
     error,
     reload,
@@ -224,6 +234,14 @@ export default function Workspace() {
           <div
             className={`mx-auto w-full max-w-5xl px-4 pt-4 sm:px-6 sm:pt-6 lg:pb-8 ${contentBottomPadding}`}
           >
+            {isHistoricalVersion && activeVersionId && (
+              <VersionBadge
+                activeVersionId={activeVersionId}
+                currentVersionId={currentVersionId}
+                onMigrateToCurrent={() => void migrateToCurrent()}
+              />
+            )}
+
             <Toolbar
               periodLabel={periodLabel}
               catalogDateLabel={catalogDateLabel}

@@ -11,6 +11,7 @@ import {
   Layers,
   RotateCcw,
   Search,
+  SwatchBook,
   X,
 } from "lucide-react";
 import type { useWorkspace } from "../hooks/useWorkspace";
@@ -314,7 +315,7 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
                 : "text-[var(--kiin-muted)] hover:text-[var(--kiin-text)]"
             }`}
           >
-            <Compass className="h-3.5 w-3.5" /> Explorar
+            <SwatchBook className="h-3.5 w-3.5" /> Oferta
           </button>
           <button
             type="button"

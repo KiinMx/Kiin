@@ -178,12 +178,14 @@ export function generateSchedules(
   const maxResults = options.maxResults ?? 12000;
 
   const prepared = selections.map((selection) => {
-    const isOptative = selection.subject.type.toLowerCase().includes("optativa");
+    const normalizedType = selection.subject.type.toLowerCase();
+    const isFlexibleType =
+      normalizedType.includes("optativa") || normalizedType.includes("libre");
     const planGroups = selection.subject.groups.filter(
       (group) =>
         (selectedPes.size === 0 || group.pes.some((pe) => selectedPes.has(pe))) &&
         (selectedModalities.size === 0 ||
-          isOptative ||
+          isFlexibleType ||
           selectedModalities.has(group.modality))
     );
 

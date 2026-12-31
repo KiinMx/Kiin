@@ -28,12 +28,22 @@ interface SidebarProps {
   onClose?: () => void;
 }
 
-const isOptativeSubject = (subject: CatalogSubject): boolean =>
-  subject.type
+const normalizeType = (type: string): string =>
+  type
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .includes("optativa");
+    .toLowerCase();
+
+const isOptativeSubject = (subject: CatalogSubject): boolean =>
+  normalizeType(subject.type).includes("optativa");
+
+const isFreeSubject = (subject: CatalogSubject): boolean => {
+  const normalized = normalizeType(subject.type);
+  return !normalized.includes("optativa") && normalized.includes("libre");
+};
+
+const isObligatorySubject = (subject: CatalogSubject): boolean =>
+  !isOptativeSubject(subject) && !isFreeSubject(subject);
 
 const uniqueValues = (values: string[]): string[] => Array.from(new Set(values));
 
@@ -105,12 +115,17 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
   );
 
   const obligatorySubjects = useMemo(
-    () => availableSubjects.filter((subject) => !isOptativeSubject(subject)),
+    () => availableSubjects.filter((subject) => isObligatorySubject(subject)),
     [availableSubjects]
   );
 
   const optativeSubjects = useMemo(
     () => availableSubjects.filter((subject) => isOptativeSubject(subject)),
+    [availableSubjects]
+  );
+
+  const freeSubjects = useMemo(
+    () => availableSubjects.filter((subject) => isFreeSubject(subject)),
     [availableSubjects]
   );
 
@@ -180,12 +195,31 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
     [groupsForSubject, optativeSubjects]
   );
 
+  const freeEntries = useMemo(
+    () =>
+      freeSubjects
+        .map((subject) => {
+          const groups = groupsForSubject(subject);
+          const semesters = Array.from(
+            new Set(groups.flatMap((group) => group.semesters))
+          ).sort((a, b) => a - b);
+          return { subject, semesters };
+        })
+        .sort((a, b) => {
+          const firstSemester = (a.semesters[0] ?? 99) - (b.semesters[0] ?? 99);
+          return firstSemester !== 0
+            ? firstSemester
+            : a.subject.name.localeCompare(b.subject.name, "es");
+        }),
+    [freeSubjects, groupsForSubject]
+  );
+
   const selectedCredits = selectedSubjects.reduce((total, selection) => {
     const subject = selectedSubjectMap.get(selection.subjectId);
     if (!subject) return total;
-    const groups = isOptativeSubject(subject)
-      ? groupsForSubject(subject)
-      : visibleGroupsForSubject(subject);
+    const groups = isObligatorySubject(subject)
+      ? visibleGroupsForSubject(subject)
+      : groupsForSubject(subject);
     return total + summarizeGroups(groups).credits;
   }, 0);
 
@@ -196,9 +230,9 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
     }))
     .filter(({ subject }) => {
       if (!subject) return true;
-      const groups = isOptativeSubject(subject)
-        ? groupsForSubject(subject)
-        : visibleGroupsForSubject(subject);
+      const groups = isObligatorySubject(subject)
+        ? visibleGroupsForSubject(subject)
+        : groupsForSubject(subject);
       return groups.length === 0;
     });
 
@@ -206,7 +240,7 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
     const counts = new Map<number, number>();
     selectedSubjects.forEach((selection) => {
       const subject = selectedSubjectMap.get(selection.subjectId);
-      if (!subject || isOptativeSubject(subject)) return;
+      if (!subject || !isObligatorySubject(subject)) return;
       const groups = visibleGroupsForSubject(subject);
       const semesters = Array.from(new Set(groups.flatMap((group) => group.semesters))).sort(
         (a, b) => a - b
@@ -228,12 +262,17 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
 
   const selectedObligatoryCount = selectedSubjects.filter((selection) => {
     const subject = selectedSubjectMap.get(selection.subjectId);
-    return subject !== undefined && !isOptativeSubject(subject);
+    return subject !== undefined && isObligatorySubject(subject);
   }).length;
 
   const selectedOptativeCount = selectedSubjects.filter((selection) => {
     const subject = selectedSubjectMap.get(selection.subjectId);
     return subject !== undefined && isOptativeSubject(subject);
+  }).length;
+
+  const selectedFreeCount = selectedSubjects.filter((selection) => {
+    const subject = selectedSubjectMap.get(selection.subjectId);
+    return subject !== undefined && isFreeSubject(subject);
   }).length;
 
   const clearModalityFilters = () => {
@@ -374,7 +413,9 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
                   )}
                 </div>
 
-                {filteredObligatorySubjects.length === 0 && optativeEntries.length === 0 ? (
+                {filteredObligatorySubjects.length === 0 &&
+                optativeEntries.length === 0 &&
+                freeEntries.length === 0 ? (
                   <div className="rounded-2xl border border-[var(--kiin-border)] bg-[var(--kiin-surface-2)] p-5 text-center text-xs text-[var(--kiin-muted)]">
                     No encontramos materias con esos filtros.
                   </div>
@@ -547,6 +588,50 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
                         </div>
                       </section>
                     )}
+
+                    {freeEntries.length > 0 && (
+                      <section data-tour="free-subjects">
+                        <div className="sticky -top-4 z-20 -mx-4 mb-2 flex items-center justify-between gap-2 border-b border-[var(--kiin-border)] bg-[var(--kiin-surface)] px-4 pb-2 pt-1">
+                          <div className="flex items-center gap-2">
+                            <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--kiin-text)]">
+                              Libres
+                            </h3>
+                            <span className="rounded-full bg-[var(--kiin-surface-2)] px-1.5 py-0.5 text-[9px] font-semibold text-[var(--kiin-muted)] ring-1 ring-[var(--kiin-border)]">
+                              {freeEntries.length}
+                            </span>
+                          </div>
+                          {selectedFreeCount > 0 && (
+                            <span className="rounded-full bg-[var(--kiin-primary)] px-2 py-0.5 text-[9px] font-bold text-white">
+                              {selectedFreeCount} sel.
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="space-y-2">
+                          {freeEntries.map(({ subject, semesters }) => {
+                            const selectedIndex = selectedSubjects.findIndex(
+                              (selection) => selection.subjectId === subject.id
+                            );
+
+                            return (
+                              <SubjectCard
+                                key={subject.id}
+                                subject={subject}
+                                groups={groupsForSubject(subject)}
+                                selected={selectedIds.has(subject.id)}
+                                color={
+                                  selectedIndex >= 0
+                                    ? getSubjectColor(selectedIndex)
+                                    : getSubjectColorFromId(subject.id)
+                                }
+                                onToggle={toggleSubject}
+                                offeringLabel={formatSemesterLabel(semesters)}
+                              />
+                            );
+                          })}
+                        </div>
+                      </section>
+                    )}
                   </div>
                 )}
               </>
@@ -635,9 +720,9 @@ export function Sidebar({ workspace, onClose }: SidebarProps) {
                 {selectedSubjects.map((selection, index) => {
                   const subject = selectedSubjectMap.get(selection.subjectId);
                   if (!subject) return null;
-                  const groups = isOptativeSubject(subject)
-                    ? groupsForSubject(subject)
-                    : visibleGroupsForSubject(subject);
+                  const groups = isObligatorySubject(subject)
+                    ? visibleGroupsForSubject(subject)
+                    : groupsForSubject(subject);
                   return (
                     <SelectionCard
                       key={selection.subjectId}

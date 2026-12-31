@@ -79,8 +79,18 @@ describe("offers/ids (frozen contracts)", () => {
 
   it("parses semesters from mixed separators and sorts ascending", () => {
     expect(parseSemesters("5, 3 y 1")).toEqual([1, 3, 5]);
+    expect(parseSemesters("5,7,9")).toEqual([5, 7, 9]);
     expect(parseSemesters("7")).toEqual([7]);
     expect(parseSemesters("")).toEqual([]);
+  });
+
+  it("parses semester ranges with 'X A Y' format (case-insensitive)", () => {
+    expect(parseSemesters("5 A 10")).toEqual([5, 6, 7, 8, 9, 10]);
+    expect(parseSemesters("5 a 10")).toEqual([5, 6, 7, 8, 9, 10]);
+    expect(parseSemesters("3, 5 A 8")).toEqual([3, 5, 6, 7, 8]);
+    expect(parseSemesters("10 A 5")).toEqual([5, 6, 7, 8, 9, 10]);
+    expect(parseSemesters("7 A 7")).toEqual([7]);
+    expect(parseSemesters("1 a 25")).toEqual([]);
   });
 
   it("parses HH:MM to minutes and rejects invalid times", () => {

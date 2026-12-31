@@ -92,6 +92,20 @@ export const parseSemesters = (value: unknown): number[] => {
 
   const result: number[] = [];
   for (const token of tokens) {
+    const rangeMatch = token.match(/^(\d+)\s+a\s+(\d+)$/i);
+    if (rangeMatch) {
+      const a = Number.parseInt(rangeMatch[1], 10);
+      const b = Number.parseInt(rangeMatch[2], 10);
+      if (a >= 0 && b >= 0 && a <= 20 && b <= 20) {
+        const start = Math.min(a, b);
+        const end = Math.max(a, b);
+        for (let s = start; s <= end; s += 1) {
+          result.push(s);
+        }
+      }
+      continue;
+    }
+
     const numeric = Number.parseFloat(token.replace(/[^\d.-]/g, ""));
     if (Number.isFinite(numeric) && numeric >= 0 && numeric <= 20) {
       result.push(Math.trunc(numeric));

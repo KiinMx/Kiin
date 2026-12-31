@@ -63,14 +63,16 @@ describe("offers/ids (frozen contracts)", () => {
     expect(parsePeList("ARQ")).toEqual(["ARQ"]);
   });
 
-  it("normalizes catalog PEs dropping bare prefixes shadowed by versioned plans", () => {
+  it("normalizes catalog PEs preserving every plan present in the offer", () => {
     expect(normalizeCatalogPes(["A", "A(2014)", "A(2026)", "LIS"])).toEqual([
+      "A",
       "A(2014)",
       "A(2026)",
       "LIS",
     ]);
     expect(normalizeCatalogPes(["ARQ", "AV", "AV(2026)", "DH", "DHU(2026)"])).toEqual([
       "ARQ",
+      "AV",
       "AV(2026)",
       "DH",
       "DHU(2026)",

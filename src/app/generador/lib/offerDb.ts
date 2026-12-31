@@ -1,6 +1,7 @@
 import {
   buildCourseId,
   buildOfferKey,
+  normalizeCatalogPes,
   normalizeProfessorKey,
   normalizeSubjectId,
   parseTimeToMinutes,
@@ -135,7 +136,10 @@ export function normalizeOfferForIdb(
     offerKey,
     periodLabel: offer.period.label,
     checksum: info.checksum,
-    pes: [...offer.pes],
+    pes: normalizeCatalogPes([
+      ...offer.pes,
+      ...offer.courses.flatMap((course) => course.programs),
+    ]),
     url: info.url,
     cachedAt: new Date().toISOString(),
   };

@@ -12,7 +12,7 @@ import type {
 import { DAYS } from "@/lib/catalog/types";
 import { loadOfferVersion } from "../lib/offerClient";
 import type { CourseRow, SubjectRow } from "@/lib/offers/types";
-import { normalizeProfessorKey } from "@/lib/offers/ids";
+import { normalizeCatalogPes, normalizeProfessorKey } from "@/lib/offers/ids";
 import { generateSchedules, sortCombinations, type SortStrategy } from "../lib/generator";
 import {
   buildWorkspaceConfig,
@@ -26,6 +26,14 @@ import {
   type WorkspaceConfig,
 } from "../lib/urlState";
 import { createSharedWorkspaceCode, resolveWorkspaceFromCode } from "../lib/shortLinks";
+
+const seenOfferVersionKey = (faculty: string, period: string): string =>
+  `kiin-offer-seen-version::${faculty}::${period}`;
+
+export interface OfferUpdateNotice {
+  previousVersionId: string;
+  currentVersionId: string;
+}
 
 export interface ToastMessage {
   id: number;
@@ -94,13 +102,17 @@ function buildCatalogFromIdbRows(input: {
 
   const professors = new Set<string>();
   subjects.forEach((s) => s.professors.forEach((p) => professors.add(p)));
+  const pes = normalizeCatalogPes([
+    ...input.pes,
+    ...input.courses.flatMap((course) => course.programs),
+  ]);
 
   return {
     version: input.versionId,
     periodLabel: input.periodLabel,
     filename: `${input.faculty}-${input.versionId}`,
     generatedAt: new Date().toISOString(),
-    pes: input.pes,
+    pes,
     subjects,
     stats: {
       subjects: subjects.length,
@@ -117,6 +129,7 @@ export function useWorkspace(options: UseWorkspaceOptions = {}) {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [activeVersionId, setActiveVersionId] = useState<string | null>(null);
   const [currentVersionId, setCurrentVersionId] = useState<string | null>(null);
+  const [offerUpdateNotice, setOfferUpdateNotice] = useState<OfferUpdateNotice | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -142,6 +155,20 @@ export function useWorkspace(options: UseWorkspaceOptions = {}) {
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const initializedRef = useRef(false);
 
+  const dismissOfferUpdateNotice = useCallback(() => {
+    if (typeof window !== "undefined" && currentVersionId) {
+      try {
+        localStorage.setItem(
+          seenOfferVersionKey(facultyId, periodCode),
+          currentVersionId
+        );
+      } catch {
+        // Ignorar si localStorage no está disponible.
+      }
+    }
+    setOfferUpdateNotice(null);
+  }, [facultyId, periodCode, currentVersionId]);
+
   const showToast = useCallback((message: string, tone: ToastMessage["tone"] = "info") => {
     if (toastTimer.current) clearTimeout(toastTimer.current);
     setToast({ id: Date.now(), message, tone });
@@ -161,6 +188,25 @@ export function useWorkspace(options: UseWorkspaceOptions = {}) {
         });
         setActiveVersionId(loaded.meta.versionId);
         setCurrentVersionId(loaded.manifest.current);
+        if (typeof window !== "undefined" && loaded.manifest.current) {
+          try {
+            const key = seenOfferVersionKey(facultyId, periodCode);
+            const previousSeen = localStorage.getItem(key);
+            if (!previousSeen) {
+              localStorage.setItem(key, loaded.manifest.current);
+              setOfferUpdateNotice(null);
+            } else if (previousSeen !== loaded.manifest.current) {
+              setOfferUpdateNotice({
+                previousVersionId: previousSeen,
+                currentVersionId: loaded.manifest.current,
+              });
+            } else {
+              setOfferUpdateNotice(null);
+            }
+          } catch {
+            // Ignorar si localStorage no está disponible.
+          }
+        }
         setCatalog(
           buildCatalogFromIdbRows({
             faculty: facultyId,
@@ -622,6 +668,8 @@ export function useWorkspace(options: UseWorkspaceOptions = {}) {
     periodCode,
     activeVersionId,
     currentVersionId,
+    offerUpdateNotice,
+    dismissOfferUpdateNotice,
     isHistoricalVersion,
     migrateToCurrent,
     isLoading,

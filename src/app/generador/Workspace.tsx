@@ -8,6 +8,7 @@ import { getCatalogDateLabel } from "./lib/catalogDate";
 import { getSubjectColor } from "./lib/colors";
 import { EmptySchedule } from "./components/EmptySchedule";
 import { ExportMenu } from "./components/ExportMenu";
+import { OfferUpdateBanner } from "./components/OfferUpdateBanner";
 import { MobileNav } from "./components/MobileNav";
 import { MobileSummarySheet, type MobileSummaryMode } from "./components/MobileSummarySheet";
 import { Modal } from "./components/Modal";
@@ -38,6 +39,8 @@ export default function Workspace({ facultyId, periodCode }: WorkspaceProps = {}
     catalog,
     activeVersionId,
     currentVersionId,
+    offerUpdateNotice,
+    dismissOfferUpdateNotice,
     isHistoricalVersion,
     migrateToCurrent,
     isLoading,
@@ -234,6 +237,14 @@ export default function Workspace({ facultyId, periodCode }: WorkspaceProps = {}
           <div
             className={`mx-auto w-full max-w-5xl px-4 pt-4 sm:px-6 sm:pt-6 lg:pb-8 ${contentBottomPadding}`}
           >
+            {offerUpdateNotice && (
+              <OfferUpdateBanner
+                currentVersionId={offerUpdateNotice.currentVersionId}
+                previousVersionId={offerUpdateNotice.previousVersionId}
+                onDismiss={dismissOfferUpdateNotice}
+              />
+            )}
+
             {isHistoricalVersion && activeVersionId && (
               <VersionBadge
                 activeVersionId={activeVersionId}

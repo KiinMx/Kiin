@@ -64,18 +64,11 @@ export const parsePeList = (value: unknown): string[] => {
 };
 
 /**
- * Elimina prefijos cortos que solo existen como base de planes versionados
- * (por ejemplo, omite "A" cuando existen "A(2014)" y "A(2026)").
+ * Normaliza, deduplica y ordena los planes de estudio presentes en la oferta.
  */
 export const normalizeCatalogPes = (pes: string[]): string[] => {
-  const uniqueSorted = Array.from(new Set(pes.map(cleanText).filter(Boolean))).sort(
-    (a, b) => a.localeCompare(b, "es", { numeric: true })
-  );
-  return uniqueSorted.filter(
-    (pe) =>
-      !uniqueSorted.some(
-        (candidate) => candidate !== pe && candidate.startsWith(`${pe}(`)
-      )
+  return Array.from(new Set(pes.map(cleanText).filter(Boolean))).sort((a, b) =>
+    a.localeCompare(b, "es", { numeric: true })
   );
 };
 

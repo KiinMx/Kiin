@@ -6,7 +6,6 @@ import {
   BookOpen,
   Check,
   ChevronDown,
-  Compass,
   HelpCircle,
   Layers,
   RotateCcw,

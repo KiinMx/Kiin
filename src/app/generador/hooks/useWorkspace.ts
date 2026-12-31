@@ -13,7 +13,12 @@ import { DAYS } from "@/lib/catalog/types";
 import { loadOfferVersion } from "../lib/offerClient";
 import type { CourseRow, SubjectRow } from "@/lib/offers/types";
 import { normalizeCatalogPes, normalizeProfessorKey } from "@/lib/offers/ids";
-import { generateSchedules, sortCombinations, type SortStrategy } from "../lib/generator";
+import {
+  findMaxFeasibleSubjectCount,
+  generateSchedules,
+  sortCombinations,
+  type SortStrategy,
+} from "../lib/generator";
 import {
   buildWorkspaceConfig,
   clearWorkspaceFromStorage,
@@ -425,27 +430,44 @@ export function useWorkspace(options: UseWorkspaceOptions = {}) {
   );
 
   const pinnedCount = selections.filter((selection) => selection.pinned).length;
+  const minSubjectCount = Math.max(1, pinnedCount);
 
-  // Keep the "materias por horario" value valid without fighting a manual choice.
-  useEffect(() => {
-    const count = selections.length;
-
-    if (count === 0) {
-      setSubjectCountState(1);
-      return;
-    }
-
-    setSubjectCountState((previous) => {
-      const minimum = Math.max(1, pinnedCount);
-      if (autoSubjectCount) return Math.max(minimum, count);
-      return Math.max(minimum, Math.min(previous, count));
+  const maxFeasibleSubjectCount = useMemo(() => {
+    if (!catalog || selections.length === 0) return 0;
+    return findMaxFeasibleSubjectCount(selections, {
+      includeConflicts,
+      selectedPes,
+      selectedModalities,
+      freeDays,
     });
-  }, [selections.length, pinnedCount, autoSubjectCount]);
+  }, [catalog, selections, includeConflicts, selectedPes, selectedModalities, freeDays]);
+
+  const maxSubjectCount =
+    selections.length === 0
+      ? 1
+      : Math.max(
+          minSubjectCount,
+          maxFeasibleSubjectCount > 0 ? maxFeasibleSubjectCount : minSubjectCount
+        );
+
+  const effectiveSubjectCount =
+    selections.length === 0
+      ? 1
+      : autoSubjectCount
+        ? maxSubjectCount
+        : Math.max(minSubjectCount, Math.min(subjectCount, maxSubjectCount));
+
+  // Keep the stored "materias por horario" synced to the maximum feasible count.
+  useEffect(() => {
+    setSubjectCountState((previous) =>
+      previous === effectiveSubjectCount ? previous : effectiveSubjectCount
+    );
+  }, [effectiveSubjectCount]);
 
   const combinations = useMemo(() => {
     if (!catalog || selections.length === 0) return [];
     const generated = generateSchedules(selections, {
-      subjectCount,
+      subjectCount: effectiveSubjectCount,
       includeConflicts,
       selectedPes,
       selectedModalities,
@@ -456,7 +478,7 @@ export function useWorkspace(options: UseWorkspaceOptions = {}) {
   }, [
     catalog,
     selections,
-    subjectCount,
+    effectiveSubjectCount,
     includeConflicts,
     selectedPes,
     selectedModalities,
@@ -486,6 +508,7 @@ export function useWorkspace(options: UseWorkspaceOptions = {}) {
         }
         return [...previous, { subjectId: subject.id, pinned: false, pinnedProfessor: null }];
       });
+      setAutoSubjectCount(true);
       setCurrentIndex(0);
     },
     []
@@ -493,6 +516,7 @@ export function useWorkspace(options: UseWorkspaceOptions = {}) {
 
   const removeSubject = useCallback((subjectId: string) => {
     setSelectedSubjects((previous) => previous.filter((selection) => selection.subjectId !== subjectId));
+    setAutoSubjectCount(true);
     setCurrentIndex(0);
   }, []);
 
@@ -520,13 +544,17 @@ export function useWorkspace(options: UseWorkspaceOptions = {}) {
 
   const clearSelection = useCallback(() => {
     setSelectedSubjects([]);
+    setAutoSubjectCount(true);
     setCurrentIndex(0);
   }, []);
 
-  const setSubjectCount = useCallback((value: number) => {
-    setAutoSubjectCount(false);
-    setSubjectCountState(value);
-  }, []);
+  const setSubjectCount = useCallback(
+    (value: number) => {
+      setAutoSubjectCount(value >= maxSubjectCount);
+      setSubjectCountState(value);
+    },
+    [maxSubjectCount]
+  );
 
   const toggleFreeDay = useCallback((day: Day) => {
     setFreeDays((previous) =>
@@ -686,10 +714,10 @@ export function useWorkspace(options: UseWorkspaceOptions = {}) {
     togglePinProfessor,
     clearSelection,
     pinnedCount,
-    subjectCount,
+    subjectCount: effectiveSubjectCount,
     setSubjectCount,
-    minSubjectCount: Math.max(1, pinnedCount),
-    maxSubjectCount: Math.max(1, selections.length),
+    minSubjectCount,
+    maxSubjectCount,
     includeConflicts,
     setIncludeConflicts,
     freeDays,

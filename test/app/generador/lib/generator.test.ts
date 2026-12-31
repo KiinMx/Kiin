@@ -1,5 +1,10 @@
 import type { CatalogGroup, CatalogSlot, CatalogSubject, Day } from "@/lib/catalog/types";
-import { generateSchedules, sortCombinations, type SubjectSelection } from "@/app/generador/lib/generator";
+import {
+  findMaxFeasibleSubjectCount,
+  generateSchedules,
+  sortCombinations,
+  type SubjectSelection,
+} from "@/app/generador/lib/generator";
 
 const slot = (day: Day, start: string, end: string): CatalogSlot => {
   const [startHour, startMinute] = start.split(":").map(Number);
@@ -247,5 +252,30 @@ describe("generator", () => {
     ] as never[];
     const sorted = sortCombinations(combinations, "credits");
     expect((sorted[0] as { totalCredits: number }).totalCredits).toBe(16);
+  });
+
+  it("finds the maximum feasible subject count when some selected subjects conflict", () => {
+    const selections = [
+      selection("A", [group("A-1", "Prof A", [slot("Lunes", "08:00", "10:00")])]),
+      selection("B", [group("B-1", "Prof B", [slot("Lunes", "10:00", "12:00")])]),
+      selection("C", [group("C-1", "Prof C", [slot("Martes", "08:00", "10:00")])]),
+      selection("D", [group("D-1", "Prof D", [slot("Miércoles", "08:00", "10:00")])]),
+      // Conflicts with A at Lunes 08:00-10:00
+      selection("E", [group("E-1", "Prof E", [slot("Lunes", "08:00", "10:00")])]),
+    ];
+
+    expect(
+      findMaxFeasibleSubjectCount(selections, {
+        includeConflicts: false,
+        selectedPes: ["IS(2016)"],
+      })
+    ).toBe(4);
+
+    expect(
+      findMaxFeasibleSubjectCount(selections, {
+        includeConflicts: true,
+        selectedPes: ["IS(2016)"],
+      })
+    ).toBe(5);
   });
 });

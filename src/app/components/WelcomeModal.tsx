@@ -50,11 +50,7 @@ const WelcomeModal: React.FC<WelcomeModalProps> = ({ onClose }) => {
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* Header con gradiente */}
-                        <div className="relative bg-gradient-to-br from-purple-600 via-purple-700 to-indigo-800 px-6 pt-8 pb-6 text-center">
-                            <div className="absolute inset-0 opacity-10">
-                                <div className="absolute top-0 left-0 w-32 h-32 bg-white rounded-full -translate-x-1/2 -translate-y-1/2" />
-                                <div className="absolute bottom-0 right-0 w-24 h-24 bg-white rounded-full translate-x-1/2 translate-y-1/2" />
-                            </div>
+                        <div className="relative bg-[#4c1d95] px-6 pt-8 pb-6 text-center">
                             <div className="relative">
                                 <div className="inline-flex items-center justify-center w-14 h-14 bg-white/20 rounded-full mb-3">
                                     <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">

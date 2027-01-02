@@ -59,9 +59,9 @@ Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
 ```
 src/
 ├── app/                    # Next.js App Router
-│   ├── components/        # Navbar, tema, partículas y avisos globales
+│   ├── components/        # Navbar, tema y avisos globales
 │   ├── generador/         # Workspace, componentes, hooks y lógica del generador
-│   └── ...                # Rutas públicas: home, FAQ, contacto y motivación
+│   └── ...                # Landing en / (secciones Motivación, Equipo y FAQ)
 ├── lib/catalog/           # Lectura del Excel y tipos del catálogo
 ├── pages/api/             # /api/catalog y /api/version
 └── utils/                 # Cliente de Supabase

@@ -6,17 +6,25 @@ import { usePathname } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 import ThemeToggle from './ThemeToggle'
 
-interface NavBarProps {
-    links: { label: string, route: string }[]
-}
+// Sections of the landing, in page order.
+const SECTIONS = [
+    { label: 'Inicio', id: 'inicio' },
+    { label: 'Facultades', id: 'facultades' },
+    { label: 'Motivación', id: 'motivacion' },
+    { label: 'Equipo', id: 'equipo' },
+    { label: 'FAQ', id: 'faq' },
+]
+
+const focusRing =
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kiin-primary-border)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kiin-bg)]'
 
 const iconLinkClass =
-    'inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--kiin-muted)] transition-colors hover:bg-[var(--kiin-primary-soft)] hover:text-[var(--kiin-primary-strong)]'
+    'inline-flex h-11 w-11 lg:h-9 lg:w-9 items-center justify-center rounded-full text-[var(--kiin-muted)] transition-colors hover:bg-[var(--kiin-primary-soft)] hover:text-[var(--kiin-primary-strong)]'
 
 const AppLogo = () => {
     return (
         <Link
-            href="/"
+            href="/#inicio"
             className="flex shrink-0 items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kiin-primary-border)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kiin-bg)]"
             aria-label="Kiin, inicio"
         >
@@ -35,6 +43,7 @@ const AppLogo = () => {
                     className="hidden h-8 w-8 object-contain dark:block"
                     width={32}
                     height={32}
+                    loading="eager"
                 />
             </span>
             <span className="font-quicksand text-[1.2rem] font-semibold leading-none tracking-tight text-gray-900 dark:text-white">
@@ -44,11 +53,13 @@ const AppLogo = () => {
     )
 }
 
-const NavBar: React.FC<NavBarProps> = ({ links }) => {
+const NavBar: React.FC = () => {
     const pathname = usePathname() ?? '/'
     const [isOpen, setIsOpen] = useState(false)
     const [scrolled, setScrolled] = useState(false)
-    const isGenerator = pathname.startsWith('/generador')
+    const [section, setSection] = useState('inicio')
+    const [pastHero, setPastHero] = useState(false)
+    const isLanding = pathname === '/'
 
     useEffect(() => {
         let frame = 0
@@ -58,11 +69,16 @@ const NavBar: React.FC<NavBarProps> = ({ links }) => {
             frame = window.requestAnimationFrame(() => {
                 frame = 0
                 const target = event?.target
-                if (target instanceof HTMLElement) {
-                    setScrolled(target.scrollTop > 8)
-                    return
-                }
-                setScrolled(window.scrollY > 8)
+                const top = target instanceof HTMLElement ? target.scrollTop : window.scrollY
+                setScrolled(top > 8)
+                // Only the landing has these sections: the current one is the last that passed 40% of the screen.
+                const current = SECTIONS.filter(({ id }) => {
+                    const element = document.getElementById(id)
+                    return element && element.getBoundingClientRect().top < window.innerHeight * 0.4
+                }).pop()
+                if (current) setSection(current.id)
+                const hero = document.getElementById('inicio')
+                setPastHero(!!hero && hero.getBoundingClientRect().top < -360)
             })
         }
 
@@ -79,25 +95,41 @@ const NavBar: React.FC<NavBarProps> = ({ links }) => {
     useEffect(() => {
         setIsOpen(false)
         setScrolled(false)
+        setPastHero(false)
+        setSection('inicio')
     }, [pathname])
 
     return (
         <nav
-            className={`w-full transition-shadow duration-300 ${
-                isGenerator ? 'bg-[var(--kiin-bg)]' : 'bg-transparent'
-            } ${
+            onKeyDown={(event) => event.key === 'Escape' && setIsOpen(false)}
+            className={`relative z-40 w-full bg-[var(--kiin-bg)] transition-shadow duration-300 ${
                 scrolled
                     ? 'shadow-[0_12px_32px_-18px_rgba(15,12,22,0.35)] dark:shadow-[0_12px_32px_-16px_rgba(0,0,0,0.8)]'
                     : 'shadow-none'
             }`}
         >
-            <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-5 sm:px-6 lg:min-h-[56px] lg:gap-6 lg:px-8 lg:py-0">
+            <div
+                className={`flex w-full items-center gap-3 py-3 lg:min-h-[56px] lg:py-2 ${
+                    isLanding ? 'mx-auto max-w-[1240px] px-5 sm:px-8' : 'px-4 sm:px-6 lg:px-8'
+                }`}
+            >
                 <AppLogo />
+
+                {isLanding && (
+                    <Link
+                        href="/generador"
+                        className={`ml-auto inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-[#7c3aed] px-5 text-sm font-bold text-white transition duration-200 hover:bg-[#6d28d9] active:scale-[0.98] lg:order-last lg:ml-2 lg:min-h-9 ${focusRing} ${
+                            pastHero ? '' : 'max-lg:invisible max-lg:opacity-0'
+                        }`}
+                    >
+                        Armar mi horario
+                    </Link>
+                )}
 
                 <button
                     type="button"
                     onClick={() => setIsOpen((open) => !open)}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--kiin-border)] bg-[var(--kiin-surface)]/70 text-[var(--kiin-text)] transition-colors hover:bg-[var(--kiin-primary-soft)] hover:text-[var(--kiin-primary-strong)] md:hidden"
+                    className={`${isLanding ? '' : 'ml-auto'} inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--kiin-border)] bg-[var(--kiin-surface)]/70 text-[var(--kiin-text)] transition-colors hover:bg-[var(--kiin-primary-soft)] hover:text-[var(--kiin-primary-strong)] lg:hidden ${focusRing}`}
                     aria-controls="navbar-default"
                     aria-expanded={isOpen}
                     aria-label={isOpen ? 'Cerrar menú' : 'Abrir menú'}
@@ -141,34 +173,32 @@ const NavBar: React.FC<NavBarProps> = ({ links }) => {
                     id="navbar-default"
                     className={`${
                         isOpen ? 'flex' : 'hidden'
-                    } order-3 w-full flex-col gap-2 rounded-2xl border border-[var(--kiin-border)] bg-[var(--kiin-surface)] p-2 shadow-xl md:flex md:w-auto md:flex-row md:items-center md:gap-1 md:rounded-none md:border-0 md:bg-transparent md:p-0 md:shadow-none`}
+                    } absolute inset-x-4 top-full flex-col gap-2 rounded-2xl border border-[var(--kiin-border)] bg-[var(--kiin-surface)] p-2 shadow-xl lg:static lg:ml-auto lg:flex lg:flex-row lg:items-center lg:gap-1 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
                 >
-                    <ul className="flex w-full flex-col gap-1 md:w-auto md:flex-row md:items-center">
-                        {links.map((link) => {
-                            const active =
-                                link.route === '/'
-                                    ? pathname === '/'
-                                    : pathname.startsWith(link.route)
+                    <ul className="flex w-full flex-col gap-1 lg:w-auto lg:flex-row lg:items-center">
+                        {SECTIONS.map(({ label, id }) => {
+                            const active = isLanding && section === id
 
                             return (
-                                <li key={link.route} className="flex w-full md:w-auto">
+                                <li key={id}>
                                     <Link
-                                        href={link.route}
-                                        className={`flex w-full items-center justify-center rounded-full px-3.5 py-2 text-sm font-semibold transition-colors md:w-auto md:justify-start ${
+                                        href={`/#${id}`}
+                                        onClick={() => setIsOpen(false)}
+                                        className={`flex min-h-11 items-center rounded-full px-4 text-base font-semibold transition-colors lg:min-h-9 lg:px-3.5 lg:text-sm ${focusRing} ${
                                             active
                                                 ? 'bg-[var(--kiin-primary-soft)] text-[var(--kiin-primary-strong)]'
-                                                : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-white/10 dark:hover:text-white'
+                                                : 'text-[var(--kiin-muted)] hover:bg-[var(--kiin-surface-2)] hover:text-[var(--kiin-text)]'
                                         }`}
-                                        aria-current={active ? 'page' : undefined}
+                                        aria-current={active ? 'location' : undefined}
                                     >
-                                        {link.label}
+                                        {label}
                                     </Link>
                                 </li>
                             )
                         })}
                     </ul>
 
-                    <div className="flex items-center justify-center gap-1 border-t border-[var(--kiin-border)] px-1 pt-2 md:border-0 md:pt-0">
+                    <div className="flex items-center justify-center gap-1 border-t border-[var(--kiin-border)] px-1 pt-2 lg:border-0 lg:pt-0">
                         <ThemeToggle />
                         <a
                             href="https://github.com/KiinMx/Kiin"

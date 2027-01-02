@@ -21,16 +21,10 @@ const quicksand = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Kiin",
-  description: "Tu asistente en la carga académica",
+  title: "Kiin: arma tu horario universitario sin choques",
+  description:
+    "Elige a tus profes y compara todas las combinaciones de horario de tu facultad. Hecho por estudiantes, para estudiantes.",
 };
-
-const links = [
-  { label: "Inicio", route: "/" },
-  { label: "FAQ", route: "/faq" },
-  { label: "Motivación", route: "/motivation" },
-  { label: "Equipo", route: "/contact" },
-];
 
 export default function RootLayout({
   children,
@@ -43,7 +37,7 @@ export default function RootLayout({
       <body className={`${geistSans.variable} ${quicksand.variable} flex flex-col antialiased  h-screen`}>
         <ThemeProvider>
           <StagingBanner />
-          <NavBar links={links} />
+          <NavBar />
           {children}
           <FloatingWhatsAppButton />
           <Analytics />

@@ -41,7 +41,7 @@ Kiin nació en la Facultad de Matemáticas de la UADY y está por abrirse a otra
 
 ## Quiénes lo hacen
 
-Estudiantes, para estudiantes. Empezó como proyecto escolar y siguió después de aprobar la materia. La página de Equipo acredita a 20 personas: 11 en Core y 9 en Otros.
+Estudiantes, para estudiantes. Empezó como proyecto escolar y siguió después de aprobar la materia. La sección de Equipo acredita a 20 personas: 11 en Core y 9 en Otros.
 
 ### Código abierto, sin lucro de terceros
 
@@ -64,7 +64,7 @@ Se mantienen los dos enlaces de WhatsApp que ya existen, cada uno en su lugar:
 
 ## Qué tipo de SaaS es
 
-**SaaS vertical de educación (EdTech), B2C y gratuito.** Es un planificador de horarios para estudiantes universitarios, sin planes de pago ni suscripción. Se apoya en donaciones (Buy Me a Coffee) y carga el script de AdSense.
+**SaaS vertical de educación (EdTech), B2C y gratuito.** Es un planificador de horarios para estudiantes universitarios, sin planes de pago ni suscripción. Se apoya en donaciones (Buy Me a Coffee).
 
 **No es un sistema oficial de inscripción.** Ayuda a decidir; la inscripción se hace en el sistema de cada institución y los datos deben verificarse con la fuente oficial.
 

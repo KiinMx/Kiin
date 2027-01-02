@@ -23,6 +23,7 @@ const DAY_INDEX: Record<Day, number> = {
   Miércoles: 2,
   Jueves: 3,
   Viernes: 4,
+  Sábado: 5,
 };
 
 interface Interval {
@@ -177,12 +178,14 @@ export function generateSchedules(
   const maxResults = options.maxResults ?? 12000;
 
   const prepared = selections.map((selection) => {
-    const isOptative = selection.subject.type.toLowerCase().includes("optativa");
+    const normalizedType = selection.subject.type.toLowerCase();
+    const isFlexibleType =
+      normalizedType.includes("optativa") || normalizedType.includes("libre");
     const planGroups = selection.subject.groups.filter(
       (group) =>
         (selectedPes.size === 0 || group.pes.some((pe) => selectedPes.has(pe))) &&
         (selectedModalities.size === 0 ||
-          isOptative ||
+          isFlexibleType ||
           selectedModalities.has(group.modality))
     );
 
@@ -201,11 +204,12 @@ export function generateSchedules(
   });
 
   const pinned = prepared.filter((selection) => selection.pinned);
-  const unpinned = prepared.filter((selection) => !selection.pinned);
+  const unpinned = prepared.filter((selection) => !selection.pinned && selection.groups.length > 0);
   const requestedCount = Math.max(1, Math.min(options.subjectCount || prepared.length, prepared.length));
 
   if (pinned.length > requestedCount) return [];
-  if (prepared.some((selection) => selection.groups.length === 0)) return [];
+  if (pinned.some((selection) => selection.groups.length === 0)) return [];
+  if (pinned.length + unpinned.length < requestedCount) return [];
 
   const subsets = getCombinations(unpinned, requestedCount - pinned.length).map((subset) => [
     ...pinned,
@@ -314,4 +318,27 @@ export function generateSchedules(
   }
 
   return sortCombinations([...results, ...conflictResults], "recommended");
+}
+
+export function findMaxFeasibleSubjectCount(
+  selections: SubjectSelection[],
+  options: Omit<GenerateOptions, "subjectCount" | "maxResults">
+): number {
+  if (selections.length === 0) return 0;
+
+  const pinnedCount = selections.filter((selection) => selection.pinned).length;
+  const minCount = Math.max(1, pinnedCount);
+
+  for (let count = selections.length; count >= minCount; count -= 1) {
+    const sample = generateSchedules(selections, {
+      ...options,
+      subjectCount: count,
+      maxResults: 1,
+    });
+    if (sample.length > 0) {
+      return count;
+    }
+  }
+
+  return 0;
 }

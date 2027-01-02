@@ -10,8 +10,15 @@ import type {
   SelectedSubjectState,
 } from "@/lib/catalog/types";
 import { DAYS } from "@/lib/catalog/types";
-import { loadCatalog } from "../lib/catalogClient";
-import { generateSchedules, sortCombinations, type SortStrategy } from "../lib/generator";
+import { loadOfferVersion } from "../lib/offerClient";
+import type { CourseRow, SubjectRow } from "@/lib/offers/types";
+import { normalizeCatalogPes, normalizeProfessorKey } from "@/lib/offers/ids";
+import {
+  findMaxFeasibleSubjectCount,
+  generateSchedules,
+  sortCombinations,
+  type SortStrategy,
+} from "../lib/generator";
 import {
   buildWorkspaceConfig,
   clearWorkspaceFromStorage,
@@ -24,6 +31,14 @@ import {
   type WorkspaceConfig,
 } from "../lib/urlState";
 import { createSharedWorkspaceCode, resolveWorkspaceFromCode } from "../lib/shortLinks";
+
+const seenOfferVersionKey = (faculty: string, period: string): string =>
+  `kiin-offer-seen-version::${faculty}::${period}`;
+
+export interface OfferUpdateNotice {
+  previousVersionId: string;
+  currentVersionId: string;
+}
 
 export interface ToastMessage {
   id: number;
@@ -41,8 +56,85 @@ const sameConfig = (a: WorkspaceConfig, b: WorkspaceConfig): boolean =>
 
 const unique = <T,>(values: T[]): T[] => Array.from(new Set(values));
 
-export function useWorkspace() {
+export interface UseWorkspaceOptions {
+  facultyId?: string;
+  periodCode?: string;
+}
+
+function buildCatalogFromIdbRows(input: {
+  faculty: string;
+  periodLabel: string;
+  versionId: string;
+  pes: string[];
+  subjects: SubjectRow[];
+  courses: CourseRow[];
+}): Catalog {
+  const coursesBySubject = new Map<string, CatalogGroup[]>();
+  for (const row of input.courses) {
+    const mapped: CatalogGroup = {
+      id: row.courseId,
+      subjectId: row.subjectId,
+      subjectName: row.subjectName,
+      group: row.group,
+      professor: row.professor,
+      professorKey: row.professorKey,
+      credits: row.credits,
+      type: row.type,
+      modality: row.modality,
+      location: row.location,
+      weeklyHours: row.weeklyHours,
+      semesters: row.semesters,
+      pes: row.programs,
+      slots: row.sessions,
+    };
+    const list = coursesBySubject.get(row.subjectId) ?? [];
+    list.push(mapped);
+    coursesBySubject.set(row.subjectId, list);
+  }
+
+  const subjects: CatalogSubject[] = input.subjects.map((sub) => ({
+    id: sub.subjectId,
+    name: sub.name,
+    searchText: sub.searchText,
+    type: sub.type,
+    modality: sub.modality,
+    credits: sub.credits,
+    semesters: sub.semesters,
+    pes: sub.programs,
+    professors: sub.professors,
+    groups: coursesBySubject.get(sub.subjectId) ?? [],
+  }));
+
+  const professors = new Set<string>();
+  subjects.forEach((s) => s.professors.forEach((p) => professors.add(p)));
+  const pes = normalizeCatalogPes([
+    ...input.pes,
+    ...input.courses.flatMap((course) => course.programs),
+  ]);
+
+  return {
+    version: input.versionId,
+    periodLabel: input.periodLabel,
+    filename: `${input.faculty}-${input.versionId}`,
+    generatedAt: new Date().toISOString(),
+    pes,
+    subjects,
+    stats: {
+      subjects: subjects.length,
+      groups: input.courses.length,
+      professors: professors.size,
+    },
+  };
+}
+
+export function useWorkspace(options: UseWorkspaceOptions = {}) {
+  const facultyId = options.facultyId ?? "fmat";
+  const periodCode = options.periodCode ?? "2027-1";
+
   const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [activeVersionId, setActiveVersionId] = useState<string | null>(null);
+  const [currentVersionId, setCurrentVersionId] = useState<string | null>(null);
+  const [offerUpdateNotice, setOfferUpdateNotice] = useState<OfferUpdateNotice | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,6 +160,20 @@ export function useWorkspace() {
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const initializedRef = useRef(false);
 
+  const dismissOfferUpdateNotice = useCallback(() => {
+    if (typeof window !== "undefined" && currentVersionId) {
+      try {
+        localStorage.setItem(
+          seenOfferVersionKey(facultyId, periodCode),
+          currentVersionId
+        );
+      } catch {
+        // Ignorar si localStorage no está disponible.
+      }
+    }
+    setOfferUpdateNotice(null);
+  }, [facultyId, periodCode, currentVersionId]);
+
   const showToast = useCallback((message: string, tone: ToastMessage["tone"] = "info") => {
     if (toastTimer.current) clearTimeout(toastTimer.current);
     setToast({ id: Date.now(), message, tone });
@@ -75,12 +181,47 @@ export function useWorkspace() {
   }, []);
 
   const load = useCallback(
-    async (forceRefresh = false) => {
+    async (forceRefresh = false, targetVersionId?: string | null) => {
       setIsLoading(true);
       setError(null);
       try {
-        const data = await loadCatalog(forceRefresh);
-        setCatalog(data);
+        const loaded = await loadOfferVersion({
+          faculty: facultyId,
+          period: periodCode,
+          versionId: targetVersionId,
+          forceRefresh,
+        });
+        setActiveVersionId(loaded.meta.versionId);
+        setCurrentVersionId(loaded.manifest.current);
+        if (typeof window !== "undefined" && loaded.manifest.current) {
+          try {
+            const key = seenOfferVersionKey(facultyId, periodCode);
+            const previousSeen = localStorage.getItem(key);
+            if (!previousSeen) {
+              localStorage.setItem(key, loaded.manifest.current);
+              setOfferUpdateNotice(null);
+            } else if (previousSeen !== loaded.manifest.current) {
+              setOfferUpdateNotice({
+                previousVersionId: previousSeen,
+                currentVersionId: loaded.manifest.current,
+              });
+            } else {
+              setOfferUpdateNotice(null);
+            }
+          } catch {
+            // Ignorar si localStorage no está disponible.
+          }
+        }
+        setCatalog(
+          buildCatalogFromIdbRows({
+            faculty: facultyId,
+            periodLabel: loaded.meta.periodLabel,
+            versionId: loaded.meta.versionId,
+            pes: loaded.meta.pes,
+            subjects: loaded.subjects,
+            courses: loaded.courses,
+          })
+        );
       } catch (loadError) {
         setError(
           loadError instanceof Error
@@ -91,7 +232,7 @@ export function useWorkspace() {
         setIsLoading(false);
       }
     },
-    []
+    [facultyId, periodCode]
   );
 
   useEffect(() => {
@@ -118,19 +259,23 @@ export function useWorkspace() {
 
       const pinned = new Set(config.pinned);
       const restored: SelectedSubjectState[] = validSubjects.map((subject) => {
-        const pinnedProfessor = config.pinnedProfessors[subject.id] ?? null;
-        const professorAvailable =
-          pinnedProfessor !== null &&
-          subject.groups.some(
-            (group) =>
-              group.professor === pinnedProfessor &&
-              (validPes.length === 0 || group.pes.some((pe) => validPes.includes(pe)))
-          );
+        const rawPinnedProfessor = config.pinnedProfessors[subject.id] ?? null;
+        const normalizedPinnedKey = rawPinnedProfessor
+          ? normalizeProfessorKey(rawPinnedProfessor)
+          : null;
+        const matchedGroup = normalizedPinnedKey
+          ? subject.groups.find(
+              (group) =>
+                (group.professor === rawPinnedProfessor ||
+                  group.professorKey === normalizedPinnedKey) &&
+                (validPes.length === 0 || group.pes.some((pe) => validPes.includes(pe)))
+            )
+          : undefined;
 
         return {
           subjectId: subject.id,
           pinned: pinned.has(subject.id),
-          pinnedProfessor: professorAvailable ? pinnedProfessor : null,
+          pinnedProfessor: matchedGroup ? matchedGroup.professor : null,
         };
       });
 
@@ -166,7 +311,7 @@ export function useWorkspace() {
         }
       }
 
-      const stored = readWorkspaceFromStorage();
+      const stored = readWorkspaceFromStorage(facultyId);
       setHasSavedConfig(Boolean(stored));
       setLastSavedAt(stored?.timestamp ?? null);
 
@@ -182,7 +327,7 @@ export function useWorkspace() {
     };
 
     void initialize();
-  }, [catalog, applyConfig, showToast]);
+  }, [catalog, applyConfig, showToast, facultyId]);
 
   const currentConfig = useMemo(
     () =>
@@ -191,15 +336,30 @@ export function useWorkspace() {
         selectedSubjectIds: selectedSubjects.map((subject) => subject.subjectId),
         pinnedSubjectIds: selectedSubjects.filter((subject) => subject.pinned).map((subject) => subject.subjectId),
         pinnedProfessors: selectedSubjects.reduce<Record<string, string | null>>((acc, subject) => {
-          acc[subject.subjectId] = subject.pinnedProfessor;
+          acc[subject.subjectId] = subject.pinnedProfessor
+            ? normalizeProfessorKey(subject.pinnedProfessor)
+            : null;
           return acc;
         }, {}),
         subjectCount,
         includeConflicts,
         freeDays,
         sort: sortStrategy,
+        faculty: facultyId,
+        period: periodCode,
+        offerVersion: activeVersionId ?? undefined,
       }),
-    [selectedPes, selectedSubjects, subjectCount, includeConflicts, freeDays, sortStrategy]
+    [
+      selectedPes,
+      selectedSubjects,
+      subjectCount,
+      includeConflicts,
+      freeDays,
+      sortStrategy,
+      facultyId,
+      periodCode,
+      activeVersionId,
+    ]
   );
 
   // Debounced autosave. Shared previews are intentionally read-only until the
@@ -207,14 +367,14 @@ export function useWorkspace() {
   useEffect(() => {
     if (!isInitialized || sharedPreview || !currentConfig.pes.length) return;
     const timer = setTimeout(() => {
-      const timestamp = saveWorkspaceToStorage(currentConfig);
+      const timestamp = saveWorkspaceToStorage(currentConfig, facultyId);
       if (timestamp) {
         setHasSavedConfig(true);
         setLastSavedAt(timestamp);
       }
     }, 550);
     return () => clearTimeout(timer);
-  }, [currentConfig, isInitialized, sharedPreview]);
+  }, [currentConfig, isInitialized, sharedPreview, facultyId]);
 
   const baseSubjects = useMemo(() => {
     if (!catalog || selectedPes.length === 0) return [];
@@ -270,27 +430,44 @@ export function useWorkspace() {
   );
 
   const pinnedCount = selections.filter((selection) => selection.pinned).length;
+  const minSubjectCount = Math.max(1, pinnedCount);
 
-  // Keep the "materias por horario" value valid without fighting a manual choice.
-  useEffect(() => {
-    const count = selections.length;
-
-    if (count === 0) {
-      setSubjectCountState(1);
-      return;
-    }
-
-    setSubjectCountState((previous) => {
-      const minimum = Math.max(1, pinnedCount);
-      if (autoSubjectCount) return Math.max(minimum, count);
-      return Math.max(minimum, Math.min(previous, count));
+  const maxFeasibleSubjectCount = useMemo(() => {
+    if (!catalog || selections.length === 0) return 0;
+    return findMaxFeasibleSubjectCount(selections, {
+      includeConflicts,
+      selectedPes,
+      selectedModalities,
+      freeDays,
     });
-  }, [selections.length, pinnedCount, autoSubjectCount]);
+  }, [catalog, selections, includeConflicts, selectedPes, selectedModalities, freeDays]);
+
+  const maxSubjectCount =
+    selections.length === 0
+      ? 1
+      : Math.max(
+          minSubjectCount,
+          maxFeasibleSubjectCount > 0 ? maxFeasibleSubjectCount : minSubjectCount
+        );
+
+  const effectiveSubjectCount =
+    selections.length === 0
+      ? 1
+      : autoSubjectCount
+        ? maxSubjectCount
+        : Math.max(minSubjectCount, Math.min(subjectCount, maxSubjectCount));
+
+  // Keep the stored "materias por horario" synced to the maximum feasible count.
+  useEffect(() => {
+    setSubjectCountState((previous) =>
+      previous === effectiveSubjectCount ? previous : effectiveSubjectCount
+    );
+  }, [effectiveSubjectCount]);
 
   const combinations = useMemo(() => {
     if (!catalog || selections.length === 0) return [];
     const generated = generateSchedules(selections, {
-      subjectCount,
+      subjectCount: effectiveSubjectCount,
       includeConflicts,
       selectedPes,
       selectedModalities,
@@ -301,7 +478,7 @@ export function useWorkspace() {
   }, [
     catalog,
     selections,
-    subjectCount,
+    effectiveSubjectCount,
     includeConflicts,
     selectedPes,
     selectedModalities,
@@ -331,6 +508,7 @@ export function useWorkspace() {
         }
         return [...previous, { subjectId: subject.id, pinned: false, pinnedProfessor: null }];
       });
+      setAutoSubjectCount(true);
       setCurrentIndex(0);
     },
     []
@@ -338,6 +516,7 @@ export function useWorkspace() {
 
   const removeSubject = useCallback((subjectId: string) => {
     setSelectedSubjects((previous) => previous.filter((selection) => selection.subjectId !== subjectId));
+    setAutoSubjectCount(true);
     setCurrentIndex(0);
   }, []);
 
@@ -365,13 +544,17 @@ export function useWorkspace() {
 
   const clearSelection = useCallback(() => {
     setSelectedSubjects([]);
+    setAutoSubjectCount(true);
     setCurrentIndex(0);
   }, []);
 
-  const setSubjectCount = useCallback((value: number) => {
-    setAutoSubjectCount(false);
-    setSubjectCountState(value);
-  }, []);
+  const setSubjectCount = useCallback(
+    (value: number) => {
+      setAutoSubjectCount(value >= maxSubjectCount);
+      setSubjectCountState(value);
+    },
+    [maxSubjectCount]
+  );
 
   const toggleFreeDay = useCallback((day: Day) => {
     setFreeDays((previous) =>
@@ -422,7 +605,7 @@ export function useWorkspace() {
   }, [currentConfig, showToast]);
 
   const saveSharedAsMine = useCallback(() => {
-    const timestamp = saveWorkspaceToStorage(currentConfig);
+    const timestamp = saveWorkspaceToStorage(currentConfig, facultyId);
     if (timestamp) {
       setHasSavedConfig(true);
       setLastSavedAt(timestamp);
@@ -430,7 +613,7 @@ export function useWorkspace() {
     setSharedPreview(null);
     clearWorkspaceFromUrl();
     showToast("Horario guardado en este navegador.", "success");
-  }, [currentConfig, showToast]);
+  }, [currentConfig, showToast, facultyId]);
 
   const restoreLocal = useCallback(() => {
     if (sharedPreview?.local) applyConfig(sharedPreview.local);
@@ -467,7 +650,7 @@ export function useWorkspace() {
   }, [applyConfig, currentConfig, selectedPes, selectedSubjects, sharedPreview, showToast]);
 
   const resetWorkspace = useCallback(() => {
-    clearWorkspaceFromStorage();
+    clearWorkspaceFromStorage(facultyId);
     clearWorkspaceFromUrl();
     setSelectedPesState([]);
     setSelectedSubjects([]);
@@ -483,7 +666,21 @@ export function useWorkspace() {
     setLastSavedAt(null);
     setSharedPreview(null);
     showToast("Configuración reiniciada.", "info");
-  }, [showToast]);
+  }, [showToast, facultyId]);
+
+  const isHistoricalVersion = Boolean(
+    activeVersionId && currentVersionId && activeVersionId !== currentVersionId
+  );
+
+  const migrateToCurrent = useCallback(async () => {
+    if (!currentVersionId) return;
+    const prevIds = selectedSubjects.map((s) => s.subjectId);
+    await load(true, currentVersionId);
+    showToast(
+      `Migrado a la versión actual (${currentVersionId}). Revisa tus ${prevIds.length} materia(s) seleccionadas.`,
+      "info"
+    );
+  }, [currentVersionId, selectedSubjects, load, showToast]);
 
   const next = useCallback(() => {
     setCurrentIndex((index) => Math.min(combinations.length - 1, index + 1));
@@ -495,6 +692,14 @@ export function useWorkspace() {
 
   return {
     catalog,
+    facultyId,
+    periodCode,
+    activeVersionId,
+    currentVersionId,
+    offerUpdateNotice,
+    dismissOfferUpdateNotice,
+    isHistoricalVersion,
+    migrateToCurrent,
     isLoading,
     error,
     reload: () => load(true),
@@ -509,10 +714,10 @@ export function useWorkspace() {
     togglePinProfessor,
     clearSelection,
     pinnedCount,
-    subjectCount,
+    subjectCount: effectiveSubjectCount,
     setSubjectCount,
-    minSubjectCount: Math.max(1, pinnedCount),
-    maxSubjectCount: Math.max(1, selections.length),
+    minSubjectCount,
+    maxSubjectCount,
     includeConflicts,
     setIncludeConflicts,
     freeDays,

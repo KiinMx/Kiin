@@ -21,7 +21,8 @@ interface PreviewState {
   touch: boolean;
 }
 
-const ACTIVE_DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"] as const;
+const WEEKDAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"] as const;
+const ALL_DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"] as const;
 const SLOT_MINUTES = 30;
 
 const toTime = (minutes: number) =>
@@ -135,7 +136,12 @@ export function ScheduleGrid({ combination, colorBySubject }: ScheduleGridProps)
   const slotCount = Math.max(1, (endMinutes - startMinutes) / SLOT_MINUTES);
   const timeSlots = Array.from({ length: slotCount }, (_, index) => startMinutes + index * SLOT_MINUTES);
 
-  const blocksByDay = ACTIVE_DAYS.reduce<Record<string, { group: CatalogGroup; slot: CatalogSlot; color: SubjectColor }[]>>(
+  const hasSaturday = Boolean(
+    combination?.groups.some((group) => group.slots.some((slot) => slot.day === "Sábado"))
+  );
+  const activeDays = hasSaturday ? ALL_DAYS : WEEKDAYS;
+
+  const blocksByDay = activeDays.reduce<Record<string, { group: CatalogGroup; slot: CatalogSlot; color: SubjectColor }[]>>(
     (acc, day) => {
       acc[day] = [];
       return acc;
@@ -161,11 +167,17 @@ export function ScheduleGrid({ combination, colorBySubject }: ScheduleGridProps)
 
       <div className="overflow-x-auto">
         <div className="min-w-full">
-          <div className="grid grid-cols-[42px_repeat(5,minmax(0,1fr))] border-b border-[var(--kiin-border)] bg-[var(--kiin-surface-2)]/70 md:grid-cols-[58px_repeat(5,minmax(0,1fr))]">
+          <div
+          className={`grid border-b border-[var(--kiin-border)] bg-[var(--kiin-surface-2)]/70 ${
+            hasSaturday
+              ? "grid-cols-[42px_repeat(6,minmax(0,1fr))] md:grid-cols-[58px_repeat(6,minmax(0,1fr))]"
+              : "grid-cols-[42px_repeat(5,minmax(0,1fr))] md:grid-cols-[58px_repeat(5,minmax(0,1fr))]"
+          }`}
+        >
             <div className="flex items-center justify-center border-r border-[var(--kiin-border)] py-2.5 text-[8px] font-bold uppercase tracking-wider text-[var(--kiin-subtle)] md:text-[9px]">
               Hora
             </div>
-            {ACTIVE_DAYS.map((day) => (
+            {activeDays.map((day) => (
               <div
                 key={day}
                 className="border-r border-[var(--kiin-border)] py-2.5 text-center text-[10px] font-semibold text-[var(--kiin-text)] last:border-r-0 md:text-[11px]"
@@ -176,7 +188,13 @@ export function ScheduleGrid({ combination, colorBySubject }: ScheduleGridProps)
             ))}
           </div>
 
-          <div className="grid grid-cols-[42px_repeat(5,minmax(0,1fr))] md:grid-cols-[58px_repeat(5,minmax(0,1fr))]">
+          <div
+          className={`grid ${
+            hasSaturday
+              ? "grid-cols-[42px_repeat(6,minmax(0,1fr))] md:grid-cols-[58px_repeat(6,minmax(0,1fr))]"
+              : "grid-cols-[42px_repeat(5,minmax(0,1fr))] md:grid-cols-[58px_repeat(5,minmax(0,1fr))]"
+          }`}
+        >
             <div className="border-r border-[var(--kiin-border)] bg-[var(--kiin-surface-2)]/40">
               {timeSlots.map((minutes) => (
                 <div
@@ -188,7 +206,7 @@ export function ScheduleGrid({ combination, colorBySubject }: ScheduleGridProps)
               ))}
             </div>
 
-            {ACTIVE_DAYS.map((day) => (
+            {activeDays.map((day) => (
               <div
                 key={day}
                 className="relative border-r border-[var(--kiin-border)] bg-[var(--kiin-surface)] last:border-r-0"

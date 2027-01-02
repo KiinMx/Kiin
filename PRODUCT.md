@@ -35,7 +35,7 @@ El estudiante elige a sus profesores y sus reglas; Kiin muestra todas las combin
 - Fijar materias o profesores, pedir días libres y elegir cuántas materias llevar.
 - Ordenar por días de clase, huecos, créditos u hora de salida.
 - Exportar a PDF, PNG o `.ics`, y compartir con un enlace corto.
-- Gratis, sin cuenta y sin instalación. Se apoya en donaciones y carga el script de AdSense.
+- Gratis, sin cuenta y sin instalación. Se apoya en donaciones.
 - No es un sistema oficial de inscripción; los datos deben confirmarse con la fuente oficial.
 - **Facultades:** Matemáticas (UADY) está disponible y vienen otras. Solo se muestra como disponible una facultad cuyos horarios ya estén en Kiin.
 - **Por definir:** los nombres y fechas de las próximas facultades. No inventarlos.
@@ -52,7 +52,7 @@ El estudiante elige a sus profesores y sus reglas; Kiin muestra todas las combin
 ## Evidence on Hand
 
 - Capturas reales del generador, en claro y oscuro: `public/img/landing/`. Los nombres de profesores son de ejemplo.
-- Página de Equipo con 20 personas acreditadas.
+- Sección de Equipo con 20 personas acreditadas.
 - Repositorio público: https://github.com/KiinMx/Kiin
 - No hay cifras de uso ni testimonios registrados. No inventarlos.
 

@@ -1,6 +1,6 @@
 'use client'
 import { MotionConfig, motion, useInView, useReducedMotion } from 'framer-motion';
-import { CalendarDays, FileText, HeartHandshake, ImageIcon, Link2, Plus, Star, type LucideIcon } from 'lucide-react';
+import { ArrowRight, CalendarDays, FileText, HeartHandshake, ImageIcon, Link2, PartyPopper, Plus, Star, type LucideIcon } from 'lucide-react';
 import Image, { getImageProps } from 'next/image';
 import Link from 'next/link';
 import React, { useEffect, useRef, useState } from 'react';
@@ -58,6 +58,12 @@ const EXPORTS: [LucideIcon, string, string][] = [
   [Link2, 'Enlace corto', 'Para que alguien más abra tu horario en Kiin.'],
 ];
 
+// Keep in step with the active faculties in lib/offers/facultyRegistry.ts.
+const FACULTIES: [id: string, short: string, name: string, isNew?: boolean][] = [
+  ['fmat', 'FMAT', 'Facultad de Matemáticas'],
+  ['arqui', 'CAHAD', 'Facultad de Arquitectura', true],
+];
+
 const FAQS: [string, React.ReactNode][] = [
   ['¿Es gratis?', 'Sí. Kiin es gratis y no necesitas crear una cuenta.'],
   ['¿Con Kiin me inscribo?', 'No. Kiin te ayuda a decidir. La inscripción se hace en el sistema oficial de tu institución.'],
@@ -70,7 +76,7 @@ const FAQS: [string, React.ReactNode][] = [
   [
     '¿Y si mi facultad no aparece?',
     <>
-      Hoy Kiin tiene los horarios de la Facultad de Matemáticas de la UADY y vienen más. Cuéntanos cuál te falta en la{' '}
+      Hoy Kiin funciona con dos facultades de la UADY, FMAT y CAHAD, y vienen más. Cuéntanos cuál te falta en la{' '}
       <a href={WA_COMMUNITY} target="_blank" rel="noreferrer" className="underline underline-offset-4">
         comunidad de WhatsApp
       </a>
@@ -242,15 +248,15 @@ const HomeContent: React.FC = () => {
           <div className="mt-8 flex flex-col items-start gap-x-6 gap-y-4 md:flex-row md:items-center">
             <StartButton />
             <p className="leading-relaxed text-[var(--kiin-muted)]">
-              <span className="text-[var(--kiin-text)]">Disponible en Matemáticas (UADY).</span> Próximamente, más facultades.{' '}
-              <a
-                href={WA_COMMUNITY}
-                target="_blank"
-                rel="noreferrer"
-                className={`rounded py-3 font-semibold text-[var(--kiin-primary-strong)] underline underline-offset-4 ${focusRing}`}
+              Disponible para FMAT{' '}
+              <motion.span
+                className="inline-block origin-left whitespace-nowrap"
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 18, delay: 0.8 }}
               >
-                Pide la tuya
-              </a>
+                y ahora CAHAD.
+              </motion.span>
             </p>
           </div>
 
@@ -259,6 +265,66 @@ const HomeContent: React.FC = () => {
             <HeroShot theme="dark" className="hidden dark:block" />
           </div>
           <p className="mt-4 text-sm text-[var(--kiin-muted)]">Así se ve Kiin. Los nombres de los profesores son de ejemplo.</p>
+        </section>
+
+        <section id="facultades" className={`${wrap} py-20 lg:py-28`}>
+          <h2 className={h2}>Facultades disponibles</h2>
+          <p className="mt-5 max-w-[65ch] text-lg leading-relaxed text-[var(--kiin-muted)]">
+            Elige la tuya y empieza a armar tu horario.
+          </p>
+          <ul className="mt-10 border-b border-[var(--kiin-border)]">
+            {FACULTIES.map(([id, short, name, isNew]) => (
+              <motion.li
+                key={id}
+                className="border-t border-[var(--kiin-border)]"
+                initial="hidden"
+                whileInView="shown"
+                viewport={{ once: true, amount: 0.6 }}
+                variants={isNew ? { hidden: { opacity: 0, x: -32 }, shown: { opacity: 1, x: 0 } } : undefined}
+                transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <Link
+                  href={`/generador/fac/${id}`}
+                  className={`group grid grid-cols-[1fr_auto] items-center gap-x-6 rounded-xl py-6 sm:grid-cols-[minmax(0,4fr)_minmax(0,6fr)_auto] ${focusRing}`}
+                >
+                  <span className="flex items-center gap-3 text-3xl font-bold tracking-[-0.03em] transition-colors group-hover:text-[var(--kiin-primary-strong)] sm:text-4xl">
+                    {short}
+                    {isNew && (
+                      <motion.span
+                        className="inline-flex origin-left items-center gap-1.5 overflow-hidden rounded-full bg-[var(--kiin-primary-soft)] px-3 py-1 text-sm tracking-normal text-[var(--kiin-primary-strong)]"
+                        variants={{ hidden: { scale: 0 }, shown: { scale: 1 } }}
+                        transition={{ type: 'spring', stiffness: 320, damping: 18, delay: 0.9 }}
+                      >
+                        <motion.span
+                          variants={{ hidden: { y: 22 }, shown: { y: 0 } }}
+                          transition={{ duration: 0.8, delay: 1.2, ease: [0.16, 1, 0.3, 1] }}
+                        >
+                          <PartyPopper aria-hidden="true" className="h-4 w-4" />
+                        </motion.span>
+                        Nueva
+                      </motion.span>
+                    )}
+                  </span>
+                  <span className="text-lg text-[var(--kiin-muted)] max-sm:row-start-2">{name}</span>
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="h-6 w-6 text-[var(--kiin-primary-strong)] transition-transform group-hover:translate-x-1 max-sm:row-span-2 max-sm:row-start-1 max-sm:col-start-2"
+                  />
+                </Link>
+              </motion.li>
+            ))}
+          </ul>
+          <p className="mt-8 text-center text-lg text-[var(--kiin-muted)]">
+            ¿Falta la tuya?{' '}
+            <a
+              href={WA_COMMUNITY}
+              target="_blank"
+              rel="noreferrer"
+              className={`whitespace-nowrap rounded py-3 font-semibold text-[var(--kiin-primary-strong)] underline underline-offset-4 ${focusRing}`}
+            >
+              Pídela aquí
+            </a>
+          </p>
         </section>
 
         <section className={`${wrap} grid items-center gap-10 py-20 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:py-28`}>

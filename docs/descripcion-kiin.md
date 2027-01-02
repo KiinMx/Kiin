@@ -37,7 +37,7 @@ Kiin nació en la Facultad de Matemáticas de la UADY y está por abrirse a otra
 - Los ejemplos mezclan materias de distintas áreas y se presentan como ejemplos.
 - Matemáticas aparece solo como origen del proyecto o como una facultad disponible más.
 - La lista de facultades disponibles debe poder crecer sin rediseñar la página.
-- Solo se muestra como disponible una facultad cuyos horarios ya estén en Kiin. Hoy el catálogo solo incluye Matemáticas; las demás van como "próximamente" cuando el equipo las confirme.
+- Solo se muestra como disponible una facultad cuyos horarios ya estén en Kiin. Hoy Kiin incluye Matemáticas y Arquitectura (CAHAD); las demás van como "próximamente" cuando el equipo las confirme.
 
 ## Quiénes lo hacen
 

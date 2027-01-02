@@ -37,7 +37,7 @@ El estudiante elige a sus profesores y sus reglas; Kiin muestra todas las combin
 - Exportar a PDF, PNG o `.ics`, y compartir con un enlace corto.
 - Gratis, sin cuenta y sin instalación. Se apoya en donaciones.
 - No es un sistema oficial de inscripción; los datos deben confirmarse con la fuente oficial.
-- **Facultades:** Matemáticas (UADY) está disponible y vienen otras. Solo se muestra como disponible una facultad cuyos horarios ya estén en Kiin.
+- **Facultades:** Matemáticas y Arquitectura (CAHAD), de la UADY, están disponibles y vienen otras. Solo se muestra como disponible una facultad cuyos horarios ya estén en Kiin.
 - **Por definir:** los nombres y fechas de las próximas facultades. No inventarlos.
 
 ## Brand Commitments

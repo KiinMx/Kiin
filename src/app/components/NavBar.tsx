@@ -9,6 +9,7 @@ import ThemeToggle from './ThemeToggle'
 // Sections of the landing, in page order.
 const SECTIONS = [
     { label: 'Inicio', id: 'inicio' },
+    { label: 'Facultades', id: 'facultades' },
     { label: 'Motivación', id: 'motivacion' },
     { label: 'Equipo', id: 'equipo' },
     { label: 'FAQ', id: 'faq' },
@@ -18,7 +19,7 @@ const focusRing =
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--kiin-primary-border)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--kiin-bg)]'
 
 const iconLinkClass =
-    'inline-flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-full text-[var(--kiin-muted)] transition-colors hover:bg-[var(--kiin-primary-soft)] hover:text-[var(--kiin-primary-strong)]'
+    'inline-flex h-11 w-11 lg:h-9 lg:w-9 items-center justify-center rounded-full text-[var(--kiin-muted)] transition-colors hover:bg-[var(--kiin-primary-soft)] hover:text-[var(--kiin-primary-strong)]'
 
 const AppLogo = () => {
     return (
@@ -117,8 +118,8 @@ const NavBar: React.FC = () => {
                 {isLanding && (
                     <Link
                         href="/generador"
-                        className={`ml-auto inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-[#7c3aed] px-5 text-sm font-bold text-white transition duration-200 hover:bg-[#6d28d9] active:scale-[0.98] md:order-last md:ml-2 md:min-h-9 ${focusRing} ${
-                            pastHero ? '' : 'max-md:invisible max-md:opacity-0'
+                        className={`ml-auto inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-[#7c3aed] px-5 text-sm font-bold text-white transition duration-200 hover:bg-[#6d28d9] active:scale-[0.98] lg:order-last lg:ml-2 lg:min-h-9 ${focusRing} ${
+                            pastHero ? '' : 'max-lg:invisible max-lg:opacity-0'
                         }`}
                     >
                         Armar mi horario
@@ -128,7 +129,7 @@ const NavBar: React.FC = () => {
                 <button
                     type="button"
                     onClick={() => setIsOpen((open) => !open)}
-                    className={`${isLanding ? '' : 'ml-auto'} inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--kiin-border)] bg-[var(--kiin-surface)]/70 text-[var(--kiin-text)] transition-colors hover:bg-[var(--kiin-primary-soft)] hover:text-[var(--kiin-primary-strong)] md:hidden ${focusRing}`}
+                    className={`${isLanding ? '' : 'ml-auto'} inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--kiin-border)] bg-[var(--kiin-surface)]/70 text-[var(--kiin-text)] transition-colors hover:bg-[var(--kiin-primary-soft)] hover:text-[var(--kiin-primary-strong)] lg:hidden ${focusRing}`}
                     aria-controls="navbar-default"
                     aria-expanded={isOpen}
                     aria-label={isOpen ? 'Cerrar menú' : 'Abrir menú'}
@@ -172,9 +173,9 @@ const NavBar: React.FC = () => {
                     id="navbar-default"
                     className={`${
                         isOpen ? 'flex' : 'hidden'
-                    } absolute inset-x-4 top-full flex-col gap-2 rounded-2xl border border-[var(--kiin-border)] bg-[var(--kiin-surface)] p-2 shadow-xl md:static md:ml-auto md:flex md:flex-row md:items-center md:gap-1 md:rounded-none md:border-0 md:bg-transparent md:p-0 md:shadow-none`}
+                    } absolute inset-x-4 top-full flex-col gap-2 rounded-2xl border border-[var(--kiin-border)] bg-[var(--kiin-surface)] p-2 shadow-xl lg:static lg:ml-auto lg:flex lg:flex-row lg:items-center lg:gap-1 lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none`}
                 >
-                    <ul className="flex w-full flex-col gap-1 md:w-auto md:flex-row md:items-center">
+                    <ul className="flex w-full flex-col gap-1 lg:w-auto lg:flex-row lg:items-center">
                         {SECTIONS.map(({ label, id }) => {
                             const active = isLanding && section === id
 
@@ -183,7 +184,7 @@ const NavBar: React.FC = () => {
                                     <Link
                                         href={`/#${id}`}
                                         onClick={() => setIsOpen(false)}
-                                        className={`flex min-h-11 items-center rounded-full px-4 text-base font-semibold transition-colors md:min-h-9 md:px-3.5 md:text-sm ${focusRing} ${
+                                        className={`flex min-h-11 items-center rounded-full px-4 text-base font-semibold transition-colors lg:min-h-9 lg:px-3.5 lg:text-sm ${focusRing} ${
                                             active
                                                 ? 'bg-[var(--kiin-primary-soft)] text-[var(--kiin-primary-strong)]'
                                                 : 'text-[var(--kiin-muted)] hover:bg-[var(--kiin-surface-2)] hover:text-[var(--kiin-text)]'
@@ -197,7 +198,7 @@ const NavBar: React.FC = () => {
                         })}
                     </ul>
 
-                    <div className="flex items-center justify-center gap-1 border-t border-[var(--kiin-border)] px-1 pt-2 md:border-0 md:pt-0">
+                    <div className="flex items-center justify-center gap-1 border-t border-[var(--kiin-border)] px-1 pt-2 lg:border-0 lg:pt-0">
                         <ThemeToggle />
                         <a
                             href="https://github.com/KiinMx/Kiin"

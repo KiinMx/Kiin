@@ -41,7 +41,7 @@ const FloatingWhatsAppButton: React.FC = () => {
         <>
             {/* Botón principal flotante */}
             <div
-                className={`fixed bottom-6 ${positionClass} z-50 transition-all duration-300 transform ${isVisible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-[calc(100%+1.5rem)] opacity-0'
+                className={`fixed bottom-6 ${positionClass} z-50 transition-[transform,opacity] duration-300 transform ${isVisible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-[calc(100%+1.5rem)] opacity-0'
                     }`}
             >
                 <div className="relative">
@@ -94,7 +94,7 @@ const FloatingWhatsAppButton: React.FC = () => {
             {!isVisible && (
                 <button
                     onClick={handleToggleVisibility}
-                    className={`fixed bottom-6 ${positionClass} z-50 bg-gray-600 hover:bg-gray-700 text-white p-2 rounded-full shadow-lg transition-all duration-200 opacity-50 hover:opacity-100`}
+                    className={`fixed bottom-6 ${positionClass} z-50 bg-gray-600 hover:bg-gray-700 text-white p-2 rounded-full shadow-lg transition-[opacity,background-color] duration-200 opacity-50 hover:opacity-100`}
                     aria-label="Mostrar ayuda"
                 >
                     <svg
@@ -117,7 +117,7 @@ const FloatingWhatsAppButton: React.FC = () => {
             {isVisible && (
                 <button
                     onClick={handleToggleVisibility}
-                    className={`fixed bottom-20 ${positionClass} z-50 bg-gray-600 hover:bg-gray-700 text-white p-2 rounded-full shadow-lg transition-all duration-200 opacity-75 hover:opacity-100`}
+                    className={`fixed bottom-20 ${positionClass} z-50 bg-gray-600 hover:bg-gray-700 text-white p-2 rounded-full shadow-lg transition-[opacity,background-color] duration-200 opacity-75 hover:opacity-100`}
                     aria-label="Ocultar ayuda"
                 >
                     <svg

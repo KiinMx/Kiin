@@ -6,11 +6,12 @@ const FloatingWhatsAppButton: React.FC = () => {
     const pathname = usePathname()
     const [isVisible, setIsVisible] = useState(true)
     const [isExpanded, setIsExpanded] = useState(false)
-    const isGenerator = pathname?.startsWith('/generador') ?? false
+    // Only the workspace has the sidebar; /generador is the faculty picker.
+    const isWorkspace = pathname?.startsWith('/generador/fac/') ?? false
     // The generator's mobile layout already has a bottom nav and a summary
     // sheet. On desktop, keep the button at the bottom-left of the main area
     // (after the 350px sidebar) so it doesn't cover the subject panel.
-    const positionClass = isGenerator
+    const positionClass = isWorkspace
         ? 'hidden lg:block lg:left-[374px]'
         : pathname === '/'
           ? 'hidden xl:block left-6' // below xl it covered the landing; the footer has the same link

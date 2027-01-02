@@ -444,29 +444,18 @@ const HomeContent: React.FC = () => {
               tone="bg-[var(--kiin-primary-soft)] text-[var(--kiin-primary-strong)]"
               members={OTHERS}
             />
-            <div className="grid gap-6 border-t border-[var(--kiin-border)] pt-6 lg:grid-cols-[1fr_5fr]">
-              <h3 className="flex items-center gap-3 self-start text-xl font-bold tracking-[-0.02em]">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-dashed border-[var(--kiin-primary-border)] text-[var(--kiin-primary-strong)]">
-                  <Plus aria-hidden="true" strokeWidth={2} className="h-5 w-5" />
-                </span>
-                ¿Tú?
-              </h3>
-              <div className="max-w-[56ch]">
-                <p className="text-2xl font-bold tracking-[-0.02em]">Este lugar está libre, y no choca con nada.</p>
-                <p className="mt-3 text-lg leading-relaxed text-[var(--kiin-muted)]">
-                  Kiin es de código abierto: si programas, diseñas o cazaste un error, puedes ayudar a mejorarlo. Tú pones las
-                  ganas; el apodo te lo ponemos nosotros.
-                </p>
-                <a
-                  href={`${GITHUB}/blob/main/CONTRIBUTING.md`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`mt-5 inline-flex min-h-11 items-center rounded-full border-2 border-[var(--kiin-primary-border)] px-6 font-bold text-[var(--kiin-primary-strong)] transition-colors hover:bg-[var(--kiin-primary-soft)] ${focusRing}`}
-                >
-                  Quiero aportar
-                </a>
-              </div>
-            </div>
+            <p className="mx-auto max-w-[46ch] text-balance text-center leading-relaxed text-[var(--kiin-muted)]">
+              <strong className="mb-1 block text-2xl tracking-[-0.02em] text-[var(--kiin-text)]">Y... ¿tú?</strong>
+              Kiin es de código abierto: si programas, diseñas o encontraste un error y quieres apoyar, puedes ayudar a mejorarlo.{' '}
+              <a
+                href={`${GITHUB}/blob/main/CONTRIBUTING.md`}
+                target="_blank"
+                rel="noreferrer"
+                className={`rounded font-bold text-[var(--kiin-primary-strong)] underline underline-offset-4 ${focusRing}`}
+              >
+                Súmate
+              </a>
+            </p>
           </div>
         </section>
 
